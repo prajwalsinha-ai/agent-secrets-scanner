@@ -15,6 +15,11 @@ class TestSecretsScanner(unittest.TestCase):
     def test_private_key_header(self):
         self.assertEqual(scan_text("-----BEGIN RSA PRIVATE KEY-----")[0]["rule"], "S-004")
 
+    def test_aws_secret_access_key(self):
+        line = "aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+        self.assertEqual(scan_text(line)[0]["rule"], "S-009")
+        self.assertEqual(scan_text("aws_secret_access_key = short"), [])
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
@@ -35,6 +40,7 @@ class TestSecretsScanner(unittest.TestCase):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
         self.assertIn("S-003", rules)
+        self.assertIn("S-009", rules)
 
 if __name__ == "__main__":
     unittest.main()
