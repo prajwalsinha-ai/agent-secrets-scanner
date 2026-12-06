@@ -1,5 +1,7 @@
 """Tests for agent-secrets-scanner. Run: python3 test_scanner.py"""
+import tempfile
 import unittest
+from pathlib import Path
 from scanner import scan_text, scan_path
 
 class TestSecretsScanner(unittest.TestCase):
@@ -41,6 +43,25 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertIn("S-001", rules)
         self.assertIn("S-003", rules)
         self.assertIn("S-009", rules)
+
+    def test_scan_path_exclude_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "vendor").mkdir()
+            (root / "vendor" / "third_party.env").write_text("AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\n")
+            (root / "docs").mkdir()
+            (root / "docs" / "note.env").write_text("AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\n")
+            (root / "real.env").write_text("AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\n")
+            # No --exclude: vendor is scanned.
+            self.assertTrue(any("vendor" in f["file"] for f in scan_path(root)))
+            # Excluded: vendor findings disappear, the rest stay.
+            findings = scan_path(root, exclude={"vendor"})
+            self.assertTrue(findings, "real.env and docs/note.env should still be scanned")
+            self.assertTrue(all("vendor" not in f["file"] for f in findings))
+            self.assertEqual({Path(f["file"]).name for f in findings}, {"real.env", "note.env"})
+            # Multiple excludes work together.
+            findings2 = scan_path(root, exclude={"vendor", "docs"})
+            self.assertTrue(all(f["file"].endswith("real.env") for f in findings2))
 
 if __name__ == "__main__":
     unittest.main()
