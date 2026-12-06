@@ -1,0 +1,40 @@
+"""Tests for agent-secrets-scanner. Run: python3 test_scanner.py"""
+import unittest
+from scanner import scan_text, scan_path
+
+class TestSecretsScanner(unittest.TestCase):
+    def test_aws_access_key(self):
+        self.assertEqual(scan_text("key = AKIAIOSFODNN7EXAMPLE")[0]["rule"], "S-001")
+
+    def test_github_pat(self):
+        self.assertEqual(scan_text("token = ghp_" + "A" * 36)[0]["rule"], "S-002")
+
+    def test_openai_key(self):
+        self.assertEqual(scan_text("OPENAI_API_KEY=sk-proj-FAKEEXAMPLEKEY1234567890")[0]["rule"], "S-003")
+
+    def test_private_key_header(self):
+        self.assertEqual(scan_text("-----BEGIN RSA PRIVATE KEY-----")[0]["rule"], "S-004")
+
+    def test_env_secret_assignment(self):
+        self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
+
+    def test_wildcard_permission(self):
+        self.assertEqual(scan_text('"permissions": ["*"]')[0]["rule"], "S-006")
+
+    def test_slack_token(self):
+        self.assertEqual(scan_text("xoxb-123456789012-abcdefghij")[0]["rule"], "S-008")
+
+    def test_clean_text(self):
+        self.assertEqual(scan_text("OPENAI_API_KEY="), [])
+        self.assertEqual(scan_text("hello world, nothing secret here"), [])
+
+    def test_clean_example_is_clean(self):
+        self.assertEqual(scan_path("examples/clean.env"), [])
+
+    def test_leaky_example_is_flagged(self):
+        rules = {f["rule"] for f in scan_path("examples/leaky.env")}
+        self.assertIn("S-001", rules)
+        self.assertIn("S-003", rules)
+
+if __name__ == "__main__":
+    unittest.main()
