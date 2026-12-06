@@ -40,3 +40,34 @@ python scanner.py examples/
 ## CI
 
 `.github/workflows/test.yml` runs the tests on every push and pull request.
+
+## Contributing
+
+Contributions are welcome. Please keep changes small and testable.
+
+### How to add a rule
+
+1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
+   Rule ids run in order, e.g. the next new rule is `S-010`. Severity is one of
+   `high`, `medium` or `low`.
+2. Add a matching example to `examples/`: one file the rule flags and, where
+   useful, one clean file it must not flag.
+3. Add a test in `test_scanner.py` covering both the flagged and the clean case.
+4. Update the rule table in this README.
+
+### How to run the tests
+
+```bash
+python3 scanner.py examples/
+python3 test_scanner.py
+```
+
+`scanner.py examples/` should exit 1 because the leaky examples are flagged,
+and exit 0 on a clean directory. Both commands must pass before you open a PR.
+
+### How to open a PR
+
+1. Fork the repo and create a branch for your change.
+2. Commit one focused change per commit, with a clear message.
+3. Open a pull request describing what the change adds and how you tested it.
+   Never include a real secret in an example, a test or a commit message.
