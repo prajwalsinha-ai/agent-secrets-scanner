@@ -22,6 +22,7 @@ RULES = [
     ("S-013", "high", r"\bSK[0-9a-fA-F]{32}\b"),
     ("S-014", "high", r"\bsk-ant-api03-[A-Za-z0-9_-]{40,}\b"),
     ("S-015", "high", r"\b[MNO][A-Za-z0-9_-]{23,25}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27}\b"),
+    ("S-016", "high", r"\bglpat-[A-Za-z0-9_-]{20,}\b"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
