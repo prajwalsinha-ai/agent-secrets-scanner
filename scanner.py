@@ -16,6 +16,7 @@ RULES = [
     ("S-004", "high", r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     ("S-005", "medium", r"(?i)(api[_-]?key|secret|password|token)\s*=\s*.{8,}"),
     ("S-009", "high", r"(?i)aws_secret_access_key\s*[:=]\s*['\"]?[A-Za-z0-9/+]{40}(?![A-Za-z0-9/+])['\"]?"),
+    ("S-010", "high", r"\bAIza[0-9A-Za-z_-]{35}\b"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
