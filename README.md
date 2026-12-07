@@ -23,6 +23,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-013 | high | Twilio API key |
 | S-014 | high | Anthropic API key |
 | S-015 | high | Discord bot token |
+| S-016 | high | GitLab personal access token |
 
 Each finding has a rule id, a severity, a file and a line number.
 
