@@ -53,7 +53,8 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertIn("S-001", rules)
         self.assertIn("S-003", rules)
         self.assertIn("S-009", rules)
-        self.assertIn("S-010", rules)
+        # S-010 is covered by test_google_api_key; the Google key line was
+        # removed from leaky.env because GitHub secret scanning flagged it.
 
     def test_scan_path_exclude_dir(self):
         with tempfile.TemporaryDirectory() as tmp:
