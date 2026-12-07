@@ -22,6 +22,16 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertEqual(scan_text(line)[0]["rule"], "S-009")
         self.assertEqual(scan_text("aws_secret_access_key = short"), [])
 
+    def test_google_api_key(self):
+        key = "AIza" + "A" * 35
+        rules = {f["rule"] for f in scan_text("GOOGLE_API_KEY=" + key)}
+        self.assertIn("S-010", rules)
+        # Short or bare AIza strings must not trigger S-010
+        # (S-005 may still flag the assignment itself; that is a different rule).
+        short_rules = {f["rule"] for f in scan_text("GOOGLE_API_KEY=AIzaTooShort")}
+        self.assertNotIn("S-010", short_rules)
+        self.assertNotIn("S-010", {f["rule"] for f in scan_text("see AIza in the docs")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
@@ -43,6 +53,7 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertIn("S-001", rules)
         self.assertIn("S-003", rules)
         self.assertIn("S-009", rules)
+        self.assertIn("S-010", rules)
 
     def test_scan_path_exclude_dir(self):
         with tempfile.TemporaryDirectory() as tmp:
