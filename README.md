@@ -19,6 +19,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-009 | high | AWS secret access key |
 | S-010 | high | Google API key |
 | S-011 | high | Stripe live secret key |
+| S-012 | high | SendGrid API key |
 
 Each finding has a rule id, a severity, a file and a line number.
 
