@@ -32,6 +32,16 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-010", short_rules)
         self.assertNotIn("S-010", {f["rule"] for f in scan_text("see AIza in the docs")})
 
+    def test_stripe_live_secret_key(self):
+        key = "sk_live_" + "A" * 24
+        rules = {f["rule"] for f in scan_text("STRIPE_SECRET_KEY=" + key)}
+        self.assertIn("S-011", rules)
+        # Test-mode keys cannot touch production data, so they must not flag.
+        test_key = "sk_test_" + "A" * 24
+        self.assertNotIn("S-011", {f["rule"] for f in scan_text("STRIPE_SECRET_KEY=" + test_key)})
+        # Short keys must not trigger S-011.
+        self.assertNotIn("S-011", {f["rule"] for f in scan_text("STRIPE_SECRET_KEY=sk_live_short")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
