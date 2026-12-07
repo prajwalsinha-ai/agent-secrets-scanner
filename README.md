@@ -41,6 +41,12 @@ python scanner.py examples/
 
 `.github/workflows/test.yml` runs the tests on every push and pull request.
 
+## Never commit a `.env` file
+
+`.env` files hold real secrets, so they are ignored by `.gitignore` and must
+never be committed. If you need to show what variables a setup expects, add
+an `.env.example` with placeholder values only, never a real key or token.
+
 ## Contributing
 
 Contributions are welcome. Please keep changes small and testable.
