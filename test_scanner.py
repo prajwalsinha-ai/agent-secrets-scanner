@@ -69,6 +69,17 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-014", {f["rule"] for f in scan_text("ANTHROPIC_API_KEY=sk-ant-api03-short")})
         self.assertNotIn("S-014", {f["rule"] for f in scan_text("see sk-ant-api03- in the docs")})
 
+    def test_discord_bot_token(self):
+        token = "M" + "A" * 23 + "." + "B" * 6 + "." + "C" * 27
+        rules = {f["rule"] for f in scan_text("DISCORD_BOT_TOKEN=" + token)}
+        self.assertIn("S-015", rules)
+        # Short third segment and wrong first letter must not trigger S-015.
+        short = "M" + "A" * 23 + "." + "B" * 6 + "." + "C" * 10
+        self.assertNotIn("S-015", {f["rule"] for f in scan_text("DISCORD_BOT_TOKEN=" + short)})
+        wrong_start = "Z" + "A" * 23 + "." + "B" * 6 + "." + "C" * 27
+        self.assertNotIn("S-015", {f["rule"] for f in scan_text("DISCORD_BOT_TOKEN=" + wrong_start)})
+        self.assertNotIn("S-015", {f["rule"] for f in scan_text("see the bot token in the docs")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
