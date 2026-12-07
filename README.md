@@ -21,6 +21,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-011 | high | Stripe live secret key |
 | S-012 | high | SendGrid API key |
 | S-013 | high | Twilio API key |
+| S-014 | high | Anthropic API key |
 
 Each finding has a rule id, a severity, a file and a line number.
 
