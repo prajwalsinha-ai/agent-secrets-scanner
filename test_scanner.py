@@ -52,6 +52,15 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-012", {f["rule"] for f in scan_text("SENDGRID_API_KEY=SG.short.token")})
         self.assertNotIn("S-012", {f["rule"] for f in scan_text("see SG. in the docs")})
 
+    def test_twilio_api_key(self):
+        key = "SK" + "a1" * 16
+        rules = {f["rule"] for f in scan_text("TWILIO_API_KEY=" + key)}
+        self.assertIn("S-013", rules)
+        # Short keys and non-hex characters must not trigger S-013.
+        self.assertNotIn("S-013", {f["rule"] for f in scan_text("TWILIO_API_KEY=SK" + "a1" * 10)})
+        self.assertNotIn("S-013", {f["rule"] for f in scan_text("TWILIO_API_KEY=SK" + "z" * 32)})
+        self.assertNotIn("S-013", {f["rule"] for f in scan_text("see SK in the docs")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
