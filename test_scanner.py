@@ -80,6 +80,14 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-015", {f["rule"] for f in scan_text("DISCORD_BOT_TOKEN=" + wrong_start)})
         self.assertNotIn("S-015", {f["rule"] for f in scan_text("see the bot token in the docs")})
 
+    def test_gitlab_pat(self):
+        token = "glpat-" + "A" * 20
+        rules = {f["rule"] for f in scan_text("GITLAB_TOKEN=" + token)}
+        self.assertIn("S-016", rules)
+        # Short tokens and bare prefixes must not trigger S-016.
+        self.assertNotIn("S-016", {f["rule"] for f in scan_text("GITLAB_TOKEN=glpat-" + "A" * 19)})
+        self.assertNotIn("S-016", {f["rule"] for f in scan_text("see glpat- in the docs")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
