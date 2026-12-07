@@ -42,6 +42,16 @@ class TestSecretsScanner(unittest.TestCase):
         # Short keys must not trigger S-011.
         self.assertNotIn("S-011", {f["rule"] for f in scan_text("STRIPE_SECRET_KEY=sk_live_short")})
 
+    def test_sendgrid_api_key(self):
+        key = "SG." + "A" * 22 + "." + "B" * 43
+        rules = {f["rule"] for f in scan_text("SENDGRID_API_KEY=" + key)}
+        self.assertIn("S-012", rules)
+        # Wrong segment lengths must not trigger S-012.
+        short_key = "SG." + "A" * 10 + "." + "B" * 43
+        self.assertNotIn("S-012", {f["rule"] for f in scan_text("SENDGRID_API_KEY=" + short_key)})
+        self.assertNotIn("S-012", {f["rule"] for f in scan_text("SENDGRID_API_KEY=SG.short.token")})
+        self.assertNotIn("S-012", {f["rule"] for f in scan_text("see SG. in the docs")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
