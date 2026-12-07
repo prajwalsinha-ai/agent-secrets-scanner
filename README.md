@@ -16,6 +16,8 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-006 | medium | Wildcard permission in an MCP config |
 | S-007 | medium | Hardcoded secret in code |
 | S-008 | low | Slack token |
+| S-009 | high | AWS secret access key |
+| S-010 | high | Google API key |
 
 Each finding has a rule id, a severity, a file and a line number.
 
