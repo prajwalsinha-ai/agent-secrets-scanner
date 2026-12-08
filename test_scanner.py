@@ -117,6 +117,15 @@ class TestSecretsScanner(unittest.TestCase):
         # Times and ports are not bot tokens.
         self.assertNotIn("S-019", {f["rule"] for f in scan_text("meeting at 12:34 in the afternoon")})
 
+    def test_slack_webhook_url(self):
+        url = "https://hooks.slack.com/services/T" + "A" * 8 + "/B" + "B" * 8 + "/" + "C" * 24
+        rules = {f["rule"] for f in scan_text("SLACK_WEBHOOK_URL=" + url)}
+        self.assertIn("S-020", rules)
+        # Short segments and bare webhook hosts must not trigger S-020.
+        short = "https://hooks.slack.com/services/T" + "A" * 4 + "/B" + "B" * 8 + "/" + "C" * 24
+        self.assertNotIn("S-020", {f["rule"] for f in scan_text("SLACK_WEBHOOK_URL=" + short)})
+        self.assertNotIn("S-020", {f["rule"] for f in scan_text("see https://hooks.slack.com/services/ in the docs")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
