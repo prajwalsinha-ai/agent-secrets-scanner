@@ -126,6 +126,16 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-020", {f["rule"] for f in scan_text("SLACK_WEBHOOK_URL=" + short)})
         self.assertNotIn("S-020", {f["rule"] for f in scan_text("see https://hooks.slack.com/services/ in the docs")})
 
+    def test_google_oauth_access_token(self):
+        token = "ya29." + "a" * 100
+        rules = {f["rule"] for f in scan_text("GOOGLE_OAUTH_TOKEN=" + token)}
+        self.assertIn("S-021", rules)
+        # Short suffixes and bare prefixes must not trigger S-021.
+        self.assertNotIn("S-021", {f["rule"] for f in scan_text("GOOGLE_OAUTH_TOKEN=ya29." + "a" * 19)})
+        self.assertNotIn("S-021", {f["rule"] for f in scan_text("see ya29. in the docs")})
+        # A Google API key is S-010, not S-021.
+        self.assertNotIn("S-021", {f["rule"] for f in scan_text("GOOGLE_API_KEY=AIza" + "A" * 35)})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
