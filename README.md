@@ -29,6 +29,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-019 | high | Telegram bot token |
 | S-020 | high | Slack webhook URL |
 | S-021 | high | Google OAuth access token |
+| S-022 | high | Cloudflare API token |
 
 Each finding has a rule id, a severity, a file and a line number.
 
