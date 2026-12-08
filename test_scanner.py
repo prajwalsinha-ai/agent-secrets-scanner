@@ -136,6 +136,17 @@ class TestSecretsScanner(unittest.TestCase):
         # A Google API key is S-010, not S-021.
         self.assertNotIn("S-021", {f["rule"] for f in scan_text("GOOGLE_API_KEY=AIza" + "A" * 35)})
 
+    def test_cloudflare_api_token(self):
+        for prefix in ("cfk_", "cfut_", "cfat_"):
+            token = prefix + "A" * 40
+            rules = {f["rule"] for f in scan_text("CLOUDFLARE_API_TOKEN=" + token)}
+            self.assertIn("S-022", rules)
+        # Short suffixes and bare prefixes must not trigger S-022.
+        self.assertNotIn("S-022", {f["rule"] for f in scan_text("CLOUDFLARE_API_TOKEN=cfk_" + "A" * 39)})
+        self.assertNotIn("S-022", {f["rule"] for f in scan_text("see cfk_ in the docs")})
+        # An Access service token (cfast_) is a different credential type.
+        self.assertNotIn("S-022", {f["rule"] for f in scan_text("CLOUDFLARE_ACCESS_TOKEN=cfast_" + "A" * 40)})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
