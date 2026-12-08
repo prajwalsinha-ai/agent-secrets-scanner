@@ -26,6 +26,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-016 | high | GitLab personal access token |
 | S-017 | high | npm access token |
 | S-018 | high | GitHub OAuth access token |
+| S-019 | high | Telegram bot token |
 
 Each finding has a rule id, a severity, a file and a line number.
 
