@@ -147,6 +147,16 @@ class TestSecretsScanner(unittest.TestCase):
         # An Access service token (cfast_) is a different credential type.
         self.assertNotIn("S-022", {f["rule"] for f in scan_text("CLOUDFLARE_ACCESS_TOKEN=cfast_" + "A" * 40)})
 
+    def test_huggingface_access_token(self):
+        token = "hf_" + "A1" * 17
+        rules = {f["rule"] for f in scan_text("HF_TOKEN=" + token)}
+        self.assertIn("S-023", rules)
+        # Short suffixes and bare prefixes must not trigger S-023.
+        self.assertNotIn("S-023", {f["rule"] for f in scan_text("HF_TOKEN=hf_" + "A" * 10)})
+        self.assertNotIn("S-023", {f["rule"] for f in scan_text("see hf_ in the docs")})
+        # Long hf_-prefixed identifiers (e.g. class names) are not tokens.
+        self.assertNotIn("S-023", {f["rule"] for f in scan_text("hf_TokenizerFastLoaderForSequenceModels")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
