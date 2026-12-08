@@ -96,6 +96,16 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-017", {f["rule"] for f in scan_text("NPM_TOKEN=npm_" + "a" * 35)})
         self.assertNotIn("S-017", {f["rule"] for f in scan_text("see npm_ in the docs")})
 
+    def test_github_oauth_token(self):
+        token = "gho_" + "a" * 36
+        rules = {f["rule"] for f in scan_text("GITHUB_OAUTH_TOKEN=" + token)}
+        self.assertIn("S-018", rules)
+        # Short tokens and bare prefixes must not trigger S-018.
+        self.assertNotIn("S-018", {f["rule"] for f in scan_text("GITHUB_OAUTH_TOKEN=gho_" + "a" * 35)})
+        self.assertNotIn("S-018", {f["rule"] for f in scan_text("see gho_ in the docs")})
+        # A classic PAT must not trigger S-018 (that is S-002).
+        self.assertNotIn("S-018", {f["rule"] for f in scan_text("GITHUB_TOKEN=ghp_" + "A" * 36)})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
