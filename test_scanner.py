@@ -157,6 +157,18 @@ class TestSecretsScanner(unittest.TestCase):
         # Long hf_-prefixed identifiers (e.g. class names) are not tokens.
         self.assertNotIn("S-023", {f["rule"] for f in scan_text("hf_TokenizerFastLoaderForSequenceModels")})
 
+    def test_shopify_access_token(self):
+        for prefix in ("shpat_", "shpca_", "shppa_", "shpss_"):
+            token = prefix + "a1" * 16
+            rules = {f["rule"] for f in scan_text("SHOPIFY_ACCESS_TOKEN=" + token)}
+            self.assertIn("S-024", rules)
+        # Short suffixes, non-hex characters and bare prefixes must not trigger S-024.
+        self.assertNotIn("S-024", {f["rule"] for f in scan_text("SHOPIFY_ACCESS_TOKEN=shpat_" + "a1" * 15)})
+        self.assertNotIn("S-024", {f["rule"] for f in scan_text("SHOPIFY_ACCESS_TOKEN=shpat_" + "z" * 32)})
+        self.assertNotIn("S-024", {f["rule"] for f in scan_text("see shpat_ in the docs")})
+        # A different prefix is not a Shopify token.
+        self.assertNotIn("S-024", {f["rule"] for f in scan_text("SHOPIFY_ACCESS_TOKEN=shpxy_" + "a1" * 16)})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
