@@ -30,6 +30,7 @@ RULES = [
     ("S-021", "high", r"\bya29\.[A-Za-z0-9_-]{20,}\b"),
     ("S-022", "high", r"\bcf(?:k|ut|at)_[A-Za-z0-9]{40,}\b"),
     ("S-023", "high", r"\bhf_[A-Za-z0-9]{34}\b"),
+    ("S-024", "high", r"\bshp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}\b"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
