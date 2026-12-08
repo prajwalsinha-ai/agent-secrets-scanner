@@ -106,6 +106,17 @@ class TestSecretsScanner(unittest.TestCase):
         # A classic PAT must not trigger S-018 (that is S-002).
         self.assertNotIn("S-018", {f["rule"] for f in scan_text("GITHUB_TOKEN=ghp_" + "A" * 36)})
 
+    def test_telegram_bot_token(self):
+        token = "123456789:" + "AA" + "A" * 33
+        rules = {f["rule"] for f in scan_text("TELEGRAM_BOT_TOKEN=" + token)}
+        self.assertIn("S-019", rules)
+        # Short secrets, short bot ids and bare ids must not trigger S-019.
+        self.assertNotIn("S-019", {f["rule"] for f in scan_text("TELEGRAM_BOT_TOKEN=123456789:" + "A" * 34)})
+        self.assertNotIn("S-019", {f["rule"] for f in scan_text("TELEGRAM_BOT_TOKEN=123456:" + "AA" + "A" * 33)})
+        self.assertNotIn("S-019", {f["rule"] for f in scan_text("see 123456789: in the docs")})
+        # Times and ports are not bot tokens.
+        self.assertNotIn("S-019", {f["rule"] for f in scan_text("meeting at 12:34 in the afternoon")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
