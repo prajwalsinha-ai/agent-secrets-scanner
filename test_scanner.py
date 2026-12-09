@@ -188,6 +188,16 @@ class TestSecretsScanner(unittest.TestCase):
         # The EAAA form is also a Square token shape in gitleaks, but a bare
         # 22-char EAAA string collides with hex hashes, so it is not matched.
 
+    def test_github_fine_grained_pat(self):
+        token = "github_pat_" + "A1" * 41
+        rules = {f["rule"] for f in scan_text("GITHUB_TOKEN=" + token)}
+        self.assertIn("S-027", rules)
+        # Short suffixes and bare prefixes must not trigger S-027.
+        self.assertNotIn("S-027", {f["rule"] for f in scan_text("GITHUB_TOKEN=github_pat_" + "A1" * 40 + "A")})
+        self.assertNotIn("S-027", {f["rule"] for f in scan_text("see github_pat_ in the docs")})
+        # A classic PAT is S-002, not S-027.
+        self.assertNotIn("S-027", {f["rule"] for f in scan_text("GITHUB_TOKEN=ghp_" + "A1" * 18)})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
