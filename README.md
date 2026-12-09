@@ -35,6 +35,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-025 | high | DigitalOcean personal access token |
 | S-026 | high | Square access token |
 | S-027 | high | GitHub fine-grained personal access token |
+| S-028 | high | PyPI API token |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -73,7 +74,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-027`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-029`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
