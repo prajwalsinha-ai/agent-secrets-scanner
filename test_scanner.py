@@ -178,6 +178,16 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-025", {f["rule"] for f in scan_text("DIGITALOCEAN_TOKEN=dop_v1_" + "z" * 64)})
         self.assertNotIn("S-025", {f["rule"] for f in scan_text("see dop_v1_ in the docs")})
 
+    def test_square_access_token(self):
+        token = "sq0atp-" + "a1" * 11
+        rules = {f["rule"] for f in scan_text("SQUARE_ACCESS_TOKEN=" + token)}
+        self.assertIn("S-026", rules)
+        # Short suffixes and bare prefixes must not trigger S-026.
+        self.assertNotIn("S-026", {f["rule"] for f in scan_text("SQUARE_ACCESS_TOKEN=sq0atp_" + "a1" * 10)})
+        self.assertNotIn("S-026", {f["rule"] for f in scan_text("see sq0atp- in the docs")})
+        # The EAAA form is also a Square token shape in gitleaks, but a bare
+        # 22-char EAAA string collides with hex hashes, so it is not matched.
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
