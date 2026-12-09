@@ -35,6 +35,7 @@ RULES = [
     ("S-026", "high", r"\bsq0atp-[A-Za-z0-9_-]{22}\b"),
     ("S-027", "high", r"\bgithub_pat_[A-Za-z0-9_]{82}\b"),
     ("S-028", "high", r"\bpypi-AgEIcHlwaS5vcmc[A-Za-z0-9_-]{50,}\b"),
+    ("S-029", "high", r"\bgh[usr]_[A-Za-z0-9]{36}\b|\bghs_[0-9]+_[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
