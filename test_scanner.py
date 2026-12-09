@@ -206,6 +206,25 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-028", {f["rule"] for f in scan_text("PYPI_API_TOKEN=pypi-AgEIcHlwaS5vcmc" + "A1" * 10)})
         self.assertNotIn("S-028", {f["rule"] for f in scan_text("see pypi-AgEIcHlwaS5vcmc in the docs")})
 
+    def test_github_app_tokens(self):
+        # Classic 36-char form: user-to-server, server-to-server, refresh.
+        for prefix in ("ghu_", "ghs_", "ghr_"):
+            token = prefix + "a" * 36
+            rules = {f["rule"] for f in scan_text("GITHUB_TOKEN=" + token)}
+            self.assertIn("S-029", rules)
+        # New server-to-server form since Oct 2026: ghs_<app id>_<JWT>.
+        # The JWT segments use base64url, including hyphens.
+        new_token = "ghs_15368_" + "eyJhbGciOiJFUzI1NiJ9" + "." + "A" * 100 + "." + "B-_" * 20
+        rules = {f["rule"] for f in scan_text("GITHUB_TOKEN=" + new_token)}
+        self.assertIn("S-029", rules)
+        # Short tokens, bare prefixes and two-segment JWTs must not trigger S-029.
+        self.assertNotIn("S-029", {f["rule"] for f in scan_text("GITHUB_TOKEN=ghu_" + "a" * 35)})
+        self.assertNotIn("S-029", {f["rule"] for f in scan_text("see ghs_ in the docs")})
+        self.assertNotIn("S-029", {f["rule"] for f in scan_text("GITHUB_TOKEN=ghs_15368_" + "A" * 20 + "." + "B" * 20)})
+        # Classic PATs and OAuth tokens are other rules, not S-029.
+        self.assertNotIn("S-029", {f["rule"] for f in scan_text("GITHUB_TOKEN=ghp_" + "A" * 36)})
+        self.assertNotIn("S-029", {f["rule"] for f in scan_text("GITHUB_TOKEN=gho_" + "A" * 36)})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
