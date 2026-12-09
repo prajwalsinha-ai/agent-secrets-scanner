@@ -34,6 +34,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-024 | high | Shopify access token |
 | S-025 | high | DigitalOcean personal access token |
 | S-026 | high | Square access token |
+| S-027 | high | GitHub fine-grained personal access token |
 
 Each finding has a rule id, a severity, a file and a line number.
 
