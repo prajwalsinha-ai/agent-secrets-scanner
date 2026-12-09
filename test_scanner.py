@@ -198,6 +198,14 @@ class TestSecretsScanner(unittest.TestCase):
         # A classic PAT is S-002, not S-027.
         self.assertNotIn("S-027", {f["rule"] for f in scan_text("GITHUB_TOKEN=ghp_" + "A1" * 18)})
 
+    def test_pypi_api_token(self):
+        token = "pypi-AgEIcHlwaS5vcmc" + "A1" * 25
+        rules = {f["rule"] for f in scan_text("PYPI_API_TOKEN=" + token)}
+        self.assertIn("S-028", rules)
+        # Short suffixes and bare prefixes must not trigger S-028.
+        self.assertNotIn("S-028", {f["rule"] for f in scan_text("PYPI_API_TOKEN=pypi-AgEIcHlwaS5vcmc" + "A1" * 10)})
+        self.assertNotIn("S-028", {f["rule"] for f in scan_text("see pypi-AgEIcHlwaS5vcmc in the docs")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
