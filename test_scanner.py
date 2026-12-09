@@ -169,6 +169,15 @@ class TestSecretsScanner(unittest.TestCase):
         # A different prefix is not a Shopify token.
         self.assertNotIn("S-024", {f["rule"] for f in scan_text("SHOPIFY_ACCESS_TOKEN=shpxy_" + "a1" * 16)})
 
+    def test_digitalocean_pat(self):
+        token = "dop_v1_" + "a1" * 32
+        rules = {f["rule"] for f in scan_text("DIGITALOCEAN_TOKEN=" + token)}
+        self.assertIn("S-025", rules)
+        # Short suffixes, non-hex characters and bare prefixes must not trigger S-025.
+        self.assertNotIn("S-025", {f["rule"] for f in scan_text("DIGITALOCEAN_TOKEN=dop_v1_" + "a1" * 31 + "a")})
+        self.assertNotIn("S-025", {f["rule"] for f in scan_text("DIGITALOCEAN_TOKEN=dop_v1_" + "z" * 64)})
+        self.assertNotIn("S-025", {f["rule"] for f in scan_text("see dop_v1_ in the docs")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
