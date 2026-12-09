@@ -225,6 +225,16 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-029", {f["rule"] for f in scan_text("GITHUB_TOKEN=ghp_" + "A" * 36)})
         self.assertNotIn("S-029", {f["rule"] for f in scan_text("GITHUB_TOKEN=gho_" + "A" * 36)})
 
+    def test_linear_api_key(self):
+        token = "lin_api_" + "A" * 40
+        rules = {f["rule"] for f in scan_text("LINEAR_API_KEY=" + token)}
+        self.assertIn("S-030", rules)
+        # Short tokens and bare prefixes must not trigger S-030.
+        self.assertNotIn("S-030", {f["rule"] for f in scan_text("LINEAR_API_KEY=lin_api_" + "A" * 39)})
+        self.assertNotIn("S-030", {f["rule"] for f in scan_text("see lin_api_ in the docs")})
+        # Linear OAuth client secrets use a different prefix, not lin_api_.
+        self.assertNotIn("S-030", {f["rule"] for f in scan_text("LINEAR_CLIENT_SECRET=lin_oauth_" + "A" * 40)})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
