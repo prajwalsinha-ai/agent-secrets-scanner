@@ -36,6 +36,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-026 | high | Square access token |
 | S-027 | high | GitHub fine-grained personal access token |
 | S-028 | high | PyPI API token |
+| S-029 | high | GitHub App tokens (user-to-server, server-to-server, refresh; classic and new JWT form) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
