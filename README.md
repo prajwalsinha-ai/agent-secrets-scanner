@@ -32,6 +32,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-022 | high | Cloudflare API token |
 | S-023 | high | Hugging Face access token |
 | S-024 | high | Shopify access token |
+| S-025 | high | DigitalOcean personal access token |
 
 Each finding has a rule id, a severity, a file and a line number.
 
