@@ -37,6 +37,7 @@ RULES = [
     ("S-028", "high", r"\bpypi-AgEIcHlwaS5vcmc[A-Za-z0-9_-]{50,}\b"),
     ("S-029", "high", r"\bgh[usr]_[A-Za-z0-9]{36}\b|\bghs_[0-9]+_[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b"),
     ("S-030", "high", r"\blin_api_[A-Za-z0-9]{40}\b"),
+    ("S-031", "high", r"(?i)(?:mailgun.{0,80}\bkey-[a-f0-9]{32}\b|\bkey-[a-f0-9]{32}\b.{0,80}mailgun|mailgun.{0,80}\b[a-f0-9]{32}-[a-f0-9]{8}-[a-f0-9]{8}\b|\b[a-f0-9]{32}-[a-f0-9]{8}-[a-f0-9]{8}\b.{0,80}mailgun)"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
