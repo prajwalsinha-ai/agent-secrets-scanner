@@ -38,6 +38,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-028 | high | PyPI API token |
 | S-029 | high | GitHub App tokens (user-to-server, server-to-server, refresh; classic and new JWT form) |
 | S-030 | high | Linear API key |
+| S-031 | high | Mailgun API key |
 
 Each finding has a rule id, a severity, a file and a line number.
 
