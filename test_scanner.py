@@ -235,6 +235,27 @@ class TestSecretsScanner(unittest.TestCase):
         # Linear OAuth client secrets use a different prefix, not lin_api_.
         self.assertNotIn("S-030", {f["rule"] for f in scan_text("LINEAR_CLIENT_SECRET=lin_oauth_" + "A" * 40)})
 
+    def test_mailgun_api_key(self):
+        # Legacy form: key- + 32 hex chars, with "mailgun" nearby
+        # (gitleaks mailgun-private-api-token rule).
+        token = "key-" + "a1" * 16
+        rules = {f["rule"] for f in scan_text("MAILGUN_API_KEY=" + token)}
+        self.assertIn("S-031", rules)
+        # Key before the keyword also flags.
+        rules = {f["rule"] for f in scan_text(token + " # mailgun api key")}
+        self.assertIn("S-031", rules)
+        # Current form: 32 hex - 8 hex - 8 hex, with "mailgun" nearby.
+        new_token = "a1" * 16 + "-" + "b2" * 4 + "-" + "c3" * 4
+        rules = {f["rule"] for f in scan_text("MAILGUN_API_KEY=" + new_token)}
+        self.assertIn("S-031", rules)
+        # Bare key- values with no mailgun context must not trigger S-031.
+        self.assertNotIn("S-031", {f["rule"] for f in scan_text("API_KEY=" + token)})
+        # Public validation keys use pubkey-, not key-.
+        self.assertNotIn("S-031", {f["rule"] for f in scan_text("MAILGUN_PUBKEY=pubkey-" + "a1" * 16)})
+        # Short keys and bare prefixes must not trigger S-031.
+        self.assertNotIn("S-031", {f["rule"] for f in scan_text("MAILGUN_API_KEY=key-" + "a1" * 15)})
+        self.assertNotIn("S-031", {f["rule"] for f in scan_text("see key- in the mailgun docs")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
