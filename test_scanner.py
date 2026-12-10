@@ -256,6 +256,17 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-031", {f["rule"] for f in scan_text("MAILGUN_API_KEY=key-" + "a1" * 15)})
         self.assertNotIn("S-031", {f["rule"] for f in scan_text("see key- in the mailgun docs")})
 
+    def test_resend_api_key(self):
+        # Resend keys are re_ + 8-char identifier + _ + 24-char secret
+        # (LeakWatch Resend rule; LatchDog: second part at least 20 chars).
+        token = "re_" + "Ab3dEf7h" + "_" + "K9mN2pQ4rS6tU8vW0xY1zA3b"
+        rules = {f["rule"] for f in scan_text("RESEND_API_KEY=" + token)}
+        self.assertIn("S-032", rules)
+        # Short identifiers, short secrets and bare prefixes must not trigger S-032.
+        self.assertNotIn("S-032", {f["rule"] for f in scan_text("RESEND_API_KEY=re_" + "A" * 7 + "_" + "B" * 24)})
+        self.assertNotIn("S-032", {f["rule"] for f in scan_text("RESEND_API_KEY=re_" + "A" * 8 + "_" + "B" * 19)})
+        self.assertNotIn("S-032", {f["rule"] for f in scan_text("see re_ in the docs")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
