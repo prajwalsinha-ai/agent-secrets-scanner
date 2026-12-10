@@ -267,6 +267,22 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-032", {f["rule"] for f in scan_text("RESEND_API_KEY=re_" + "A" * 8 + "_" + "B" * 19)})
         self.assertNotIn("S-032", {f["rule"] for f in scan_text("see re_ in the docs")})
 
+    def test_postman_api_key(self):
+        # Postman API keys are PMAK- + 24 hex chars + - + 34 hex chars
+        # (gitleaks postman-api-token rule; also TruffleHog and Google
+        # osv-scalibr Postman detectors). The key acts with the minting
+        # user's permissions across their Postman workspaces.
+        token = "PMAK-" + "a1" * 12 + "-" + "b2" * 17
+        rules = {f["rule"] for f in scan_text("POSTMAN_API_KEY=" + token)}
+        self.assertIn("S-033", rules)
+        # Short segments, non-hex characters and bare prefixes must not trigger S-033.
+        self.assertNotIn("S-033", {f["rule"] for f in scan_text("POSTMAN_API_KEY=PMAK-" + "a1" * 11 + "-a" + "b2" * 17)})
+        self.assertNotIn("S-033", {f["rule"] for f in scan_text("POSTMAN_API_KEY=PMAK-" + "a1" * 12 + "-" + "b2" * 16)})
+        self.assertNotIn("S-033", {f["rule"] for f in scan_text("POSTMAN_API_KEY=PMAK-" + "z" * 24 + "-" + "b2" * 17)})
+        self.assertNotIn("S-033", {f["rule"] for f in scan_text("see PMAK- in the docs")})
+        # Collection access tokens (PMAT-) are a different credential type.
+        self.assertNotIn("S-033", {f["rule"] for f in scan_text("POSTMAN_API_KEY=PMAT-" + "a1" * 12 + "-" + "b2" * 17)})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
