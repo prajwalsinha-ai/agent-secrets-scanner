@@ -41,6 +41,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-031 | high | Mailgun API key |
 | S-032 | high | Resend API key |
 | S-033 | high | Postman API key |
+| S-034 | high | New Relic user API key |
 
 Each finding has a rule id, a severity, a file and a line number.
 
