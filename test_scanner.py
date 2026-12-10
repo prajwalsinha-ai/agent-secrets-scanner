@@ -283,6 +283,23 @@ class TestSecretsScanner(unittest.TestCase):
         # Collection access tokens (PMAT-) are a different credential type.
         self.assertNotIn("S-033", {f["rule"] for f in scan_text("POSTMAN_API_KEY=PMAT-" + "a1" * 12 + "-" + "b2" * 17)})
 
+    def test_new_relic_user_api_key(self):
+        # New Relic user API keys are NRAK- + 27 alphanumeric chars
+        # (gitleaks new-relic-user-api-key rule; also TruffleHog and New
+        # Relic docs). The key acts as the user via NerdGraph and the REST
+        # API, with that user's full account permissions.
+        token = "NRAK-" + "a1b2c3d4e5f6a7b8c9d0e1f2a3b"
+        rules = {f["rule"] for f in scan_text("NEW_RELIC_API_KEY=" + token)}
+        self.assertIn("S-034", rules)
+        # Short keys, over-long keys and bare prefixes must not trigger S-034.
+        self.assertNotIn("S-034", {f["rule"] for f in scan_text("NEW_RELIC_API_KEY=NRAK-" + "a1" * 13)})
+        self.assertNotIn("S-034", {f["rule"] for f in scan_text("NEW_RELIC_API_KEY=NRAK-" + "a" * 28)})
+        self.assertNotIn("S-034", {f["rule"] for f in scan_text("see NRAK- in the docs")})
+        # Insert keys (NRII-) and browser keys (NRJS-) are different
+        # credential types and are not matched by this rule.
+        self.assertNotIn("S-034", {f["rule"] for f in scan_text("NEW_RELIC_INSERT_KEY=NRII-" + "a1b2c3d4e5f6a7b8c9d0e1f2a3b4")})
+        self.assertNotIn("S-034", {f["rule"] for f in scan_text("NEW_RELIC_BROWSER_KEY=NRJS-" + "a1b2c3d4e5f6a7b8")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
