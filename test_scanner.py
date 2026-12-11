@@ -300,6 +300,36 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-034", {f["rule"] for f in scan_text("NEW_RELIC_INSERT_KEY=NRII-" + "a1b2c3d4e5f6a7b8c9d0e1f2a3b4")})
         self.assertNotIn("S-034", {f["rule"] for f in scan_text("NEW_RELIC_BROWSER_KEY=NRJS-" + "a1b2c3d4e5f6a7b8")})
 
+    def test_datadog_api_key(self):
+        # Datadog API keys are 32 lowercase hex chars (gitleaks datadog
+        # rule; also TruffleHog and the pleno-dlp Datadog detector). A bare
+        # 32-hex string is an MD5 hash, so the rule is keyword-gated: the
+        # key must appear near "datadog" or a DD_API_KEY assignment. The
+        # key authenticates to the Datadog API for submitting metrics and
+        # logs and reading org data.
+        token = "a1b2c3d4" * 4
+        rules = {f["rule"] for f in scan_text("DATADOG_API_KEY=" + token)}
+        self.assertIn("S-035", rules)
+        rules = {f["rule"] for f in scan_text("dd_api_key: '" + token + "'")}
+        self.assertIn("S-035", rules)
+        rules = {f["rule"] for f in scan_text("datadog api key is " + token)}
+        self.assertIn("S-035", rules)
+        rules = {f["rule"] for f in scan_text(token + " is the datadog key")}
+        self.assertIn("S-035", rules)
+        # A bare 32-hex string with no Datadog context is an MD5 hash and
+        # must not trigger S-035; neither must a short or over-long key.
+        self.assertNotIn("S-035", {f["rule"] for f in scan_text("md5 checksum: " + token)})
+        self.assertNotIn("S-035", {f["rule"] for f in scan_text("DATADOG_API_KEY=" + token[:31])})
+        self.assertNotIn("S-035", {f["rule"] for f in scan_text("DATADOG_API_KEY=" + token + "a")})
+        # The keyword must be near the key: datadog mentioned far away
+        # on the same line does not count.
+        self.assertNotIn("S-035", {f["rule"] for f in scan_text("datadog " + "x" * 90 + " key " + token)})
+        # Datadog application keys (40 hex) are a different credential
+        # type and are not matched by this rule.
+        app_key = "a1b2c3d4" * 5
+        self.assertNotIn("S-035", {f["rule"] for f in scan_text("DD_APP_KEY=" + app_key)})
+        self.assertNotIn("S-035", {f["rule"] for f in scan_text("datadog app key " + app_key)})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
