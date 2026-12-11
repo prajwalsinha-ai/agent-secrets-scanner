@@ -357,6 +357,19 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-037", {f["rule"] for f in scan_text("sntrys_" + "A" * 64)})
         self.assertNotIn("S-037", {f["rule"] for f in scan_text("https://public@o0.ingest.sentry.io/0")})
 
+    def test_replicate_api_token(self):
+        # Token built dynamically so no fake key sits in the repo.
+        # Replicate tokens are 40 characters and always start with r8_.
+        token = "r8_" + "Ab3dEf6h" * 4 + "Ab3dE"
+        self.assertEqual(len(token), 40)
+        rules = {f["rule"] for f in scan_text("REPLICATE_API_TOKEN=" + token)}
+        self.assertIn("S-038", rules)
+        # Wrong lengths must not trigger the rule.
+        self.assertNotIn("S-038", {f["rule"] for f in scan_text("r8_" + "A" * 36)})
+        self.assertNotIn("S-038", {f["rule"] for f in scan_text("r8_" + "A" * 38)})
+        # A bare r8_ mention in docs is not a token.
+        self.assertNotIn("S-038", {f["rule"] for f in scan_text("tokens start with r8_")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
