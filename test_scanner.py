@@ -344,6 +344,19 @@ class TestSecretsScanner(unittest.TestCase):
         # credential type and are not matched by this rule.
         self.assertNotIn("S-036", {f["rule"] for f in scan_text("glc_" + "A" * 40)})
 
+    def test_sentry_personal_auth_token(self):
+        # Token built dynamically so no fake key sits in the repo.
+        token = "sntryu_" + "a1b2c3d4" * 8
+        rules = {f["rule"] for f in scan_text("SENTRY_AUTH_TOKEN=" + token)}
+        self.assertIn("S-037", rules)
+        # Wrong length and non-hex body must not trigger the rule.
+        self.assertNotIn("S-037", {f["rule"] for f in scan_text("sntryu_" + "a" * 63)})
+        self.assertNotIn("S-037", {f["rule"] for f in scan_text("sntryu_" + "z" * 64)})
+        # Sentry organisation tokens (sntrys_) and DSNs are different
+        # credential types; DSNs are not secrets and are not matched.
+        self.assertNotIn("S-037", {f["rule"] for f in scan_text("sntrys_" + "A" * 64)})
+        self.assertNotIn("S-037", {f["rule"] for f in scan_text("https://public@o0.ingest.sentry.io/0")})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
