@@ -42,6 +42,7 @@ RULES = [
     ("S-033", "high", r"\bPMAK-[a-fA-F0-9]{24}-[a-fA-F0-9]{34}\b"),
     ("S-034", "high", r"\bNRAK-[A-Za-z0-9]{27}\b"),
     ("S-035", "high", r"(?i)(?:datadog.{0,80}\b[a-f0-9]{32}\b|\b[a-f0-9]{32}\b.{0,80}datadog|\bdd[_-]?api[_-]?key\s*[:=]\s*['\"]?[a-f0-9]{32}\b)"),
+    ("S-036", "high", r"\bglsa_[A-Za-z0-9]{32}_[a-fA-F0-9]{8}\b"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
