@@ -43,6 +43,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-033 | high | Postman API key |
 | S-034 | high | New Relic user API key |
 | S-035 | high | Datadog API key |
+| S-036 | high | Grafana service account token |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -81,7 +82,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-036`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-037`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
