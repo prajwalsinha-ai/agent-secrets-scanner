@@ -330,6 +330,20 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-035", {f["rule"] for f in scan_text("DD_APP_KEY=" + app_key)})
         self.assertNotIn("S-035", {f["rule"] for f in scan_text("datadog app key " + app_key)})
 
+    def test_grafana_service_account_token(self):
+        # Token built dynamically so no fake key sits in the repo.
+        token = "glsa_" + "Ab3dEf6h" * 4 + "_" + "a1b2c3d4"
+        rules = {f["rule"] for f in scan_text("GRAFANA_TOKEN=" + token)}
+        self.assertIn("S-036", rules)
+        # Wrong body length, missing checksum, and non-hex checksum
+        # must not trigger the rule.
+        self.assertNotIn("S-036", {f["rule"] for f in scan_text("glsa_" + "A" * 31 + "_a1b2c3d4")})
+        self.assertNotIn("S-036", {f["rule"] for f in scan_text("glsa_" + "A" * 32)})
+        self.assertNotIn("S-036", {f["rule"] for f in scan_text("glsa_" + "A" * 32 + "_zzzzzzzz")})
+        # Grafana Cloud access-policy tokens (glc_) are a different
+        # credential type and are not matched by this rule.
+        self.assertNotIn("S-036", {f["rule"] for f in scan_text("glc_" + "A" * 40)})
+
     def test_env_secret_assignment(self):
         self.assertEqual(scan_text("DB_PASSWORD=supersecret123")[0]["rule"], "S-005")
 
