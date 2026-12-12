@@ -386,6 +386,21 @@ class TestSecretsScanner(unittest.TestCase):
     def test_clean_example_is_clean(self):
         self.assertEqual(scan_path("examples/clean.env"), [])
 
+    def test_supabase_personal_access_token(self):
+        # Token built dynamically so no fake key sits in the repo.
+        # Supabase management PATs start with sbp_ plus 40 lowercase
+        # letters, digits, underscores or hyphens.
+        token = "sbp_" + "a1b2c3d4e5" * 4
+        rules = {f["rule"] for f in scan_text("SUPABASE_ACCESS_TOKEN=" + token)}
+        self.assertIn("S-039", rules)
+        # Wrong lengths must not trigger the rule.
+        self.assertNotIn("S-039", {f["rule"] for f in scan_text("sbp_" + "a" * 39)})
+        self.assertNotIn("S-039", {f["rule"] for f in scan_text("sbp_" + "a" * 41)})
+        # A bare sbp_ mention in docs is not a token.
+        self.assertNotIn("S-039", {f["rule"] for f in scan_text("tokens start with sbp_")})
+        # Project keys are a different credential type, not matched here.
+        self.assertNotIn("S-039", {f["rule"] for f in scan_text("sb_publishable_" + "a" * 40)})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
