@@ -428,6 +428,20 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a key.
         self.assertNotIn("S-041", {f["rule"] for f in scan_text("keys start with sk-or-v1-")})
 
+    def test_xai_api_key(self):
+        # Token built dynamically so no fake key sits in the repo.
+        # xAI API keys start with xai- followed by a long alphanumeric
+        # string; they authenticate to the Grok API and spend credits.
+        token = "xai-" + "Ab3" * 20
+        rules = {f["rule"] for f in scan_text("XAI_API_KEY=" + token)}
+        self.assertIn("S-042", rules)
+        # Too short after the prefix must not trigger the rule.
+        self.assertNotIn("S-042", {f["rule"] for f in scan_text("xai-" + "A" * 39)})
+        # Management keys (xai-token-...) are a different credential type.
+        self.assertNotIn("S-042", {f["rule"] for f in scan_text("xai-token-" + "A" * 40)})
+        # A bare prefix mention in docs is not a key.
+        self.assertNotIn("S-042", {f["rule"] for f in scan_text("keys start with xai-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
