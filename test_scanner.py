@@ -413,6 +413,21 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare gsk_ mention in docs is not a key.
         self.assertNotIn("S-040", {f["rule"] for f in scan_text("keys start with gsk_")})
 
+    def test_openrouter_api_key(self):
+        # Token built dynamically so no fake key sits in the repo.
+        # OpenRouter API keys are sk-or-v1- plus 64 lowercase hex chars;
+        # they spend credits across many models, so a leak is high risk.
+        token = "sk-or-v1-" + "a1b2c3d4" * 8
+        rules = {f["rule"] for f in scan_text("OPENROUTER_API_KEY=" + token)}
+        self.assertIn("S-041", rules)
+        # Wrong lengths must not trigger the rule.
+        self.assertNotIn("S-041", {f["rule"] for f in scan_text("sk-or-v1-" + "a" * 63)})
+        self.assertNotIn("S-041", {f["rule"] for f in scan_text("sk-or-v1-" + "a" * 65)})
+        # Non-hex characters must not trigger the rule.
+        self.assertNotIn("S-041", {f["rule"] for f in scan_text("sk-or-v1-" + "g" * 64)})
+        # A bare prefix mention in docs is not a key.
+        self.assertNotIn("S-041", {f["rule"] for f in scan_text("keys start with sk-or-v1-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
