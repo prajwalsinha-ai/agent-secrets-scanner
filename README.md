@@ -46,6 +46,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-036 | high | Grafana service account token |
 | S-037 | high | Sentry personal auth token |
 | S-038 | high | Replicate API token |
+| S-039 | high | Supabase personal access token |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -84,7 +85,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-039`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-040`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
