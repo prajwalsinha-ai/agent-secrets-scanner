@@ -45,6 +45,7 @@ RULES = [
     ("S-036", "high", r"\bglsa_[A-Za-z0-9]{32}_[a-fA-F0-9]{8}\b"),
     ("S-037", "high", r"\bsntryu_[a-fA-F0-9]{64}\b"),
     ("S-038", "high", r"\br8_[A-Za-z0-9]{37}\b"),
+    ("S-039", "high", r"\bsbp_[a-z0-9_-]{40}\b"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
