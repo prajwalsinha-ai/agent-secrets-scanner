@@ -401,6 +401,18 @@ class TestSecretsScanner(unittest.TestCase):
         # Project keys are a different credential type, not matched here.
         self.assertNotIn("S-039", {f["rule"] for f in scan_text("sb_publishable_" + "a" * 40)})
 
+    def test_groq_api_key(self):
+        # Token built dynamically so no fake key sits in the repo.
+        # Groq API keys start with gsk_ followed by a long alphanumeric
+        # string (40+ chars); they authenticate to the Groq API.
+        token = "gsk_" + "A1" * 26
+        rules = {f["rule"] for f in scan_text("GROQ_API_KEY=" + token)}
+        self.assertIn("S-040", rules)
+        # Too short after the prefix must not trigger the rule.
+        self.assertNotIn("S-040", {f["rule"] for f in scan_text("gsk_" + "A" * 39)})
+        # A bare gsk_ mention in docs is not a key.
+        self.assertNotIn("S-040", {f["rule"] for f in scan_text("keys start with gsk_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
