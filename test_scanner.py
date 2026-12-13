@@ -488,6 +488,22 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a key.
         self.assertNotIn("S-045", {f["rule"] for f in scan_text("keys start with fc-")})
 
+    def test_langsmith_personal_access_token(self):
+        # Token built dynamically so no fake key sits in the repo.
+        # LangSmith personal access tokens are lsv2_pt_ plus 32 hex
+        # characters, an underscore and 10 more hex characters; they
+        # act as the creating user, so a leak can expose traces with
+        # prompts, model outputs and tool inputs.
+        token = "lsv2_" + "pt_" + "a1" * 16 + "_" + "b2" * 5
+        rules = {f["rule"] for f in scan_text("LANGSMITH_API_KEY=" + token)}
+        self.assertIn("S-046", rules)
+        # A truncated second block must not trigger the rule.
+        self.assertNotIn("S-046", {f["rule"] for f in scan_text("lsv2_pt_" + "a" * 32 + "_" + "b" * 9)})
+        # Non-hex bodies are not LangSmith personal tokens.
+        self.assertNotIn("S-046", {f["rule"] for f in scan_text("lsv2_pt_" + "g" * 32 + "_" + "b" * 10)})
+        # A bare prefix mention in docs is not a token.
+        self.assertNotIn("S-046", {f["rule"] for f in scan_text("tokens start with lsv2_pt_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
