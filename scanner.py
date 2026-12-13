@@ -52,6 +52,7 @@ RULES = [
     ("S-043", "high", r"\bpplx-[A-Za-z0-9]{48}\b"),
     ("S-044", "high", r"\btvly-[A-Za-z0-9-]{40,100}\b"),
     ("S-045", "high", r"\bfc-[a-f0-9]{32,48}\b"),
+    ("S-046", "high", r"\blsv2_pt_[a-f0-9]{32}_[a-f0-9]{10}\b"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
