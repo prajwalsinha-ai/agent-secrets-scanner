@@ -456,6 +456,22 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a key.
         self.assertNotIn("S-043", {f["rule"] for f in scan_text("keys start with pplx-")})
 
+    def test_tavily_api_key(self):
+        # Token built dynamically so no fake key sits in the repo.
+        # Tavily API keys are tvly- plus 40 to 100 letters, digits and
+        # hyphens (some carry an environment segment such as dev-);
+        # they run searches and extraction against the account's credits.
+        token = "tvly-" + "A" * 48
+        rules = {f["rule"] for f in scan_text("TAVILY_API_KEY=" + token)}
+        self.assertIn("S-044", rules)
+        # The dev- environment segment form is the same credential.
+        dev_token = "tvly-dev-" + "B" * 40
+        self.assertIn("S-044", {f["rule"] for f in scan_text(dev_token)})
+        # Too short after the prefix must not trigger the rule.
+        self.assertNotIn("S-044", {f["rule"] for f in scan_text("tvly-" + "A" * 39)})
+        # A bare prefix mention in docs is not a key.
+        self.assertNotIn("S-044", {f["rule"] for f in scan_text("keys start with tvly-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
