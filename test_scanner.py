@@ -472,6 +472,22 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a key.
         self.assertNotIn("S-044", {f["rule"] for f in scan_text("keys start with tvly-")})
 
+    def test_firecrawl_api_key(self):
+        # Token built dynamically so no fake key sits in the repo.
+        # Firecrawl API keys are fc- plus 32 lowercase hex characters
+        # (detection rules tolerate up to 48); they run scraping and
+        # crawling against the team's credits.
+        token = "fc-" + "a1" * 16
+        rules = {f["rule"] for f in scan_text("FIRECRAWL_API_KEY=" + token)}
+        self.assertIn("S-045", rules)
+        # Too short after the prefix must not trigger the rule.
+        self.assertNotIn("S-045", {f["rule"] for f in scan_text("fc-" + "a" * 31)})
+        # Uppercase or non-hex bodies are not Firecrawl keys.
+        self.assertNotIn("S-045", {f["rule"] for f in scan_text("fc-" + "A" * 32)})
+        self.assertNotIn("S-045", {f["rule"] for f in scan_text("fc-" + "g" * 32)})
+        # A bare prefix mention in docs is not a key.
+        self.assertNotIn("S-045", {f["rule"] for f in scan_text("keys start with fc-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
