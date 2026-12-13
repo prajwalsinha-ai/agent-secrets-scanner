@@ -442,6 +442,20 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a key.
         self.assertNotIn("S-042", {f["rule"] for f in scan_text("keys start with xai-")})
 
+    def test_perplexity_api_key(self):
+        # Token built dynamically so no fake key sits in the repo.
+        # Perplexity API keys are pplx- plus 48 letters/digits (gitleaks
+        # perplexity-api-key rule); they are bearer credentials that
+        # spend the account's Sonar API quota.
+        token = "pplx-" + "A" * 48
+        rules = {f["rule"] for f in scan_text("PERPLEXITY_API_KEY=" + token)}
+        self.assertIn("S-043", rules)
+        # Wrong lengths must not trigger the rule.
+        self.assertNotIn("S-043", {f["rule"] for f in scan_text("pplx-" + "A" * 47)})
+        self.assertNotIn("S-043", {f["rule"] for f in scan_text("pplx-" + "A" * 49)})
+        # A bare prefix mention in docs is not a key.
+        self.assertNotIn("S-043", {f["rule"] for f in scan_text("keys start with pplx-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
