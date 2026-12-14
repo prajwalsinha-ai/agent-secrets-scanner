@@ -55,6 +55,7 @@ RULES = [
     ("S-046", "high", r"\blsv2_pt_[a-f0-9]{32}_[a-f0-9]{10}\b"),
     ("S-047", "high", r"\bpscale_tkn_[A-Za-z0-9_=-]{32,64}\b"),
     ("S-048", "high", r"\bvcp_[A-Za-z0-9]{24,}\b"),
+    ("S-049", "high", r"\bGOCSPX-[A-Za-z0-9_-]{28}\b"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
