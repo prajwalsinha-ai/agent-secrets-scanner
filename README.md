@@ -55,6 +55,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-045 | high | Firecrawl API key |
 | S-046 | high | LangSmith personal access token |
 | S-047 | high | PlanetScale API token |
+| S-048 | high | Vercel personal access token |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -93,7 +94,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-048`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-049`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
