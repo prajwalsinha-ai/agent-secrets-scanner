@@ -504,6 +504,24 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a token.
         self.assertNotIn("S-046", {f["rule"] for f in scan_text("tokens start with lsv2_pt_")})
 
+    def test_planetscale_api_token(self):
+        # Token built dynamically so no fake key sits in the repo.
+        # PlanetScale API tokens are pscale_tkn_ plus 32 to 64
+        # word, equals, dot or hyphen characters (gitleaks
+        # planetscale-api-token rule); they call the PlanetScale
+        # API for the organisation they were created in.
+        token = "pscale_" + "tkn_" + "aB3-" * 9 + "aB3x"
+        rules = {f["rule"] for f in scan_text("PLANETSCALE_TOKEN=" + token)}
+        self.assertIn("S-047", rules)
+        # Too short after the prefix must not trigger the rule.
+        self.assertNotIn("S-047", {f["rule"] for f in scan_text("pscale_tkn_" + "a" * 31)})
+        # Database passwords and OAuth tokens are different
+        # credential types and are not matched by this rule.
+        self.assertNotIn("S-047", {f["rule"] for f in scan_text("pscale_pw_" + "a" * 40)})
+        self.assertNotIn("S-047", {f["rule"] for f in scan_text("pscale_oauth_" + "a" * 40)})
+        # A bare prefix mention in docs is not a token.
+        self.assertNotIn("S-047", {f["rule"] for f in scan_text("tokens start with pscale_tkn_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
