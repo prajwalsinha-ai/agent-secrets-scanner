@@ -522,6 +522,23 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a token.
         self.assertNotIn("S-047", {f["rule"] for f in scan_text("tokens start with pscale_tkn_")})
 
+    def test_vercel_personal_access_token(self):
+        # Token built dynamically so no fake key sits in the repo.
+        # Vercel personal access tokens start with vcp_ since the
+        # Feb 2026 token-format change and are shown only once;
+        # they act as their creator via the REST API and CLI.
+        # The pre-prefix tokens were 24 alphanumeric characters,
+        # so require at least that many after the prefix.
+        token = "vcp_" + "aB3" * 12
+        rules = {f["rule"] for f in scan_text("VERCEL_TOKEN=" + token)}
+        self.assertIn("S-048", rules)
+        # Too short after the prefix must not trigger the rule.
+        self.assertNotIn("S-048", {f["rule"] for f in scan_text("vcp_" + "a" * 23)})
+        # Other vc-prefixed credential types are not matched here.
+        self.assertNotIn("S-048", {f["rule"] for f in scan_text("vci_" + "a" * 36)})
+        # A bare prefix mention in docs is not a token.
+        self.assertNotIn("S-048", {f["rule"] for f in scan_text("tokens start with vcp_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
