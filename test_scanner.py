@@ -539,6 +539,22 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a token.
         self.assertNotIn("S-048", {f["rule"] for f in scan_text("tokens start with vcp_")})
 
+    def test_google_oauth_client_secret(self):
+        # Secret built dynamically so no fake key sits in the repo.
+        # Google OAuth client secrets start with GOCSPX- followed by
+        # exactly 28 URL-safe characters; with the client ID they let
+        # an app exchange sign-in codes for tokens, so they must stay
+        # on the server. This is a different credential from a Google
+        # API key (S-010) or an OAuth access token (S-021).
+        secret = "GOCSPX-" + ("Ab3_-xY9" * 4)[:28]
+        rules = {f["rule"] for f in scan_text("GOOGLE_CLIENT_SECRET=" + secret)}
+        self.assertIn("S-049", rules)
+        # Too short or too long after the prefix must not trigger it.
+        self.assertNotIn("S-049", {f["rule"] for f in scan_text("GOCSPX-" + "a" * 27)})
+        self.assertNotIn("S-049", {f["rule"] for f in scan_text("GOCSPX-" + "a" * 29)})
+        # A bare prefix mention in docs is not a secret.
+        self.assertNotIn("S-049", {f["rule"] for f in scan_text("secrets start with GOCSPX-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
