@@ -611,6 +611,25 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a key.
         self.assertNotIn("S-052", {f["rule"] for f in scan_text("keys start with sk-lf-")})
 
+    def test_pinecone_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Pinecone project API keys used to start with pcsk_; new keys
+        # are pckey_<public-label>_<unique-key> per Pinecone's docs.
+        # Either form authenticates to the project's data and control
+        # plane APIs, so a leaked key can read and write its indexes.
+        body = "aB3-_" * 7  # 35 characters
+        rules = {f["rule"] for f in scan_text("PINECONE_API_KEY=pcsk_" + body)}
+        self.assertIn("S-053", rules)
+        rules = {f["rule"] for f in scan_text("PINECONE_API_KEY=pckey_prod-" + "x" + "_" + body)}
+        self.assertIn("S-053", rules)
+        # Too short after the prefix must not trigger the rule.
+        self.assertNotIn("S-053", {f["rule"] for f in scan_text("pcsk_" + "a" * 19)})
+        self.assertNotIn("S-053", {f["rule"] for f in scan_text("pckey_prod_" + "a" * 19)})
+        # The new form needs its public label segment.
+        self.assertNotIn("S-053", {f["rule"] for f in scan_text("pckey_" + "a" * 35)})
+        # A bare prefix mention in docs is not a key.
+        self.assertNotIn("S-053", {f["rule"] for f in scan_text("keys start with pcsk_ or pckey_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
