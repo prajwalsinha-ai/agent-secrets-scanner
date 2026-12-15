@@ -592,6 +592,25 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a token.
         self.assertNotIn("S-051", {f["rule"] for f in scan_text("tokens start with dckr_pat_")})
 
+    def test_langfuse_secret_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Langfuse project secret keys start with sk-lf- followed by
+        # a UUID (self-hosted setups may use 32 or more hex chars).
+        # With the public key it authenticates to the Langfuse API
+        # and can read or write project traces, so it stays secret.
+        # The pk-lf- public key is an identifier, not a secret.
+        body = "-".join(["a1b2c3d4", "e5f6", "4789", "8abc", "def012345678"])
+        rules = {f["rule"] for f in scan_text("LANGFUSE_SECRET_KEY=sk-lf-" + body)}
+        self.assertIn("S-052", rules)
+        rules = {f["rule"] for f in scan_text("LANGFUSE_SECRET_KEY=sk-lf-" + "a1b2" * 8)}
+        self.assertIn("S-052", rules)
+        # The public key must not trigger the rule.
+        self.assertNotIn("S-052", {f["rule"] for f in scan_text("LANGFUSE_PUBLIC_KEY=pk-lf-" + body)})
+        # Too short after the prefix must not trigger the rule.
+        self.assertNotIn("S-052", {f["rule"] for f in scan_text("sk-lf-" + "a" * 31)})
+        # A bare prefix mention in docs is not a key.
+        self.assertNotIn("S-052", {f["rule"] for f in scan_text("keys start with sk-lf-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
