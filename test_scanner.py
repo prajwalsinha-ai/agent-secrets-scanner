@@ -555,6 +555,25 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a secret.
         self.assertNotIn("S-049", {f["rule"] for f in scan_text("secrets start with GOCSPX-")})
 
+    def test_doppler_token(self):
+        # Token built dynamically so no fake key sits in the repo.
+        # Doppler tokens share a 40 to 44 character alphanumeric body
+        # and differ by prefix: dp.pt. personal (everything its user
+        # can do), dp.sa. service account, dp.ct. CLI, and dp.st.
+        # service (one config, optionally with an environment segment
+        # like dp.st.dev.). A leaked one can hand over every secret
+        # Doppler stores for that scope, so it must never be committed.
+        body = "aB3" * 14  # 42 characters
+        for prefix in ("dp.pt.", "dp.sa.", "dp.ct.", "dp.st.", "dp.st.dev."):
+            rules = {f["rule"] for f in scan_text("DOPPLER_TOKEN=" + prefix + body)}
+            self.assertIn("S-050", rules, prefix)
+        # Too short a body must not trigger the rule.
+        self.assertNotIn("S-050", {f["rule"] for f in scan_text("dp.pt." + "a" * 39)})
+        # Unknown dp. prefixes are not matched here.
+        self.assertNotIn("S-050", {f["rule"] for f in scan_text("dp.xx." + body)})
+        # A bare prefix mention in docs is not a token.
+        self.assertNotIn("S-050", {f["rule"] for f in scan_text("tokens start with dp.pt.")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
