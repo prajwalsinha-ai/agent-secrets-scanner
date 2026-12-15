@@ -57,6 +57,7 @@ RULES = [
     ("S-048", "high", r"\bvcp_[A-Za-z0-9]{24,}\b"),
     ("S-049", "high", r"\bGOCSPX-[A-Za-z0-9_-]{28}\b"),
     ("S-050", "high", r"\bdp\.(?:pt|sa|ct)\.[A-Za-z0-9]{40,44}\b|\bdp\.st\.(?:[a-z0-9_-]{2,35}\.)?[A-Za-z0-9]{40,44}\b"),
+    ("S-051", "high", r"\bdckr_(?:pat|oat)_[A-Za-z0-9_-]{27,}\b"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
