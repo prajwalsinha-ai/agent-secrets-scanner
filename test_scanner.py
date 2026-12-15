@@ -574,6 +574,24 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a token.
         self.assertNotIn("S-050", {f["rule"] for f in scan_text("tokens start with dp.pt.")})
 
+    def test_docker_hub_access_token(self):
+        # Token built dynamically so no fake key sits in the repo.
+        # Docker Hub personal access tokens start with dckr_pat_ and
+        # organisation access tokens with dckr_oat_, followed by 27 or
+        # more URL-safe characters. Either one signs in to Docker Hub
+        # in place of a password and carries its repository access,
+        # so a leaked token can push images as its owner.
+        body = "aB3-_" * 7  # 35 characters
+        for prefix in ("dckr_pat_", "dckr_oat_"):
+            rules = {f["rule"] for f in scan_text("DOCKER_TOKEN=" + prefix + body)}
+            self.assertIn("S-051", rules, prefix)
+        # Too short a body must not trigger the rule.
+        self.assertNotIn("S-051", {f["rule"] for f in scan_text("dckr_pat_" + "a" * 26)})
+        # Unknown dckr_ prefixes are not matched here.
+        self.assertNotIn("S-051", {f["rule"] for f in scan_text("dckr_xxx_" + body)})
+        # A bare prefix mention in docs is not a token.
+        self.assertNotIn("S-051", {f["rule"] for f in scan_text("tokens start with dckr_pat_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
