@@ -662,6 +662,24 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a key.
         self.assertNotIn("S-055", {f["rule"] for f in scan_text("keys start with tgp_v1_")})
 
+    def test_cohere_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Cohere keys have no distinctive prefix: they are 40
+        # alphanumeric characters, so the rule is keyword-gated on
+        # "cohere" or CO_API_KEY, matching the gitleaks
+        # cohere-api-token rule. A bare 40-character string is too
+        # common to flag on its own.
+        body = "aB3xY9kQ" * 5  # 40 alphanumeric characters
+        rules = {f["rule"] for f in scan_text("COHERE_API_KEY=" + body)}
+        self.assertIn("S-056", rules)
+        rules = {f["rule"] for f in scan_text("CO_API_KEY=" + body)}
+        self.assertIn("S-056", rules)
+        # Without the keyword, a bare 40-character string is not flagged.
+        self.assertNotIn("S-056", {f["rule"] for f in scan_text("value=" + body)})
+        # Wrong length near the keyword must not trigger the rule.
+        self.assertNotIn("S-056", {f["rule"] for f in scan_text("COHERE_API_KEY=" + body[:-1])})
+        self.assertNotIn("S-056", {f["rule"] for f in scan_text("COHERE_API_KEY=" + body + "a")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
