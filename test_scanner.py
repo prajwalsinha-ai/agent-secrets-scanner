@@ -649,6 +649,19 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a key.
         self.assertNotIn("S-054", {f["rule"] for f in scan_text("keys start with sk_")})
 
+    def test_together_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Together AI project keys start with tgp_v1_ followed by a
+        # long URL-safe body, are shown only once, and anyone holding
+        # one can spend the project's credits.
+        body = "aB3-_xY9" * 5  # 40 URL-safe characters
+        rules = {f["rule"] for f in scan_text("TOGETHER_API_KEY=tgp_v1_" + body)}
+        self.assertIn("S-055", rules)
+        # Too short after the prefix must not trigger the rule.
+        self.assertNotIn("S-055", {f["rule"] for f in scan_text("tgp_v1_" + "a" * 15)})
+        # A bare prefix mention in docs is not a key.
+        self.assertNotIn("S-055", {f["rule"] for f in scan_text("keys start with tgp_v1_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
