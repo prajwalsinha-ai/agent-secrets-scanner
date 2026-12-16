@@ -630,6 +630,25 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a key.
         self.assertNotIn("S-053", {f["rule"] for f in scan_text("keys start with pcsk_ or pckey_")})
 
+    def test_elevenlabs_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # ElevenLabs keys start with sk_ (underscore, not a dash)
+        # followed by exactly 48 lowercase hex characters, and are
+        # sent in the xi-api-key header. A leaked key can spend the
+        # account's voice credits and reach its voices.
+        body = "a1b2c3d4" * 6  # 48 lowercase hex characters
+        rules = {f["rule"] for f in scan_text("ELEVENLABS_API_KEY=sk_" + body)}
+        self.assertIn("S-054", rules)
+        # Wrong length must not trigger the rule.
+        self.assertNotIn("S-054", {f["rule"] for f in scan_text("sk_" + body[:-1])})
+        self.assertNotIn("S-054", {f["rule"] for f in scan_text("sk_" + body + "a")})
+        # Uppercase hex is not the ElevenLabs shape.
+        self.assertNotIn("S-054", {f["rule"] for f in scan_text("sk_" + body.upper())})
+        # The dash form belongs to other vendors, not this rule.
+        self.assertNotIn("S-054", {f["rule"] for f in scan_text("sk-" + body)})
+        # A bare prefix mention in docs is not a key.
+        self.assertNotIn("S-054", {f["rule"] for f in scan_text("keys start with sk_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
