@@ -680,6 +680,22 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-056", {f["rule"] for f in scan_text("COHERE_API_KEY=" + body[:-1])})
         self.assertNotIn("S-056", {f["rule"] for f in scan_text("COHERE_API_KEY=" + body + "a")})
 
+    def test_posthog_personal_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # PostHog personal API keys start with phx_ followed by a long
+        # alphanumeric body. They can read and write account data, so
+        # they must stay server-side. The phc_ project token is
+        # designed to be public and must not trigger this rule.
+        body = "aB3xY9kQ" * 5  # 40 alphanumeric characters
+        rules = {f["rule"] for f in scan_text("POSTHOG_PERSONAL_API_KEY=phx_" + body)}
+        self.assertIn("S-057", rules)
+        # The public project token must not trigger the rule.
+        self.assertNotIn("S-057", {f["rule"] for f in scan_text("NEXT_PUBLIC_POSTHOG_KEY=phc_" + body)})
+        # Too short after the prefix must not trigger the rule.
+        self.assertNotIn("S-057", {f["rule"] for f in scan_text("phx_" + "a" * 19)})
+        # A bare prefix mention in docs is not a key.
+        self.assertNotIn("S-057", {f["rule"] for f in scan_text("personal keys start with phx_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
