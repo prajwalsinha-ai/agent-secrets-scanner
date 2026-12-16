@@ -62,6 +62,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-052 | high | Langfuse secret key |
 | S-053 | high | Pinecone API key (legacy pcsk_ or new pckey_ form) |
 | S-054 | high | ElevenLabs API key |
+| S-055 | high | Together AI API key |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -100,7 +101,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-055`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-056`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
