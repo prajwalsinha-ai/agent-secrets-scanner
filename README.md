@@ -67,6 +67,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-057 | high | PostHog personal API key |
 | S-058 | high | Airtable personal access token |
 | S-059 | high | Notion integration token (current ntn_ or legacy secret_ form) |
+| S-060 | high | Figma personal access token |
 
 Each finding has a rule id, a severity, a file and a line number.
 
