@@ -742,6 +742,28 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-060", {f["rule"] for f in scan_text("figd_" + "a" * 19)})
         self.assertNotIn("S-060", {f["rule"] for f in scan_text("tokens start with figd_")})
 
+    def test_hashicorp_vault_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # Vault service tokens start with hvs. and batch tokens with
+        # hvb. Modern tokens carry a long URL-safe body; older and
+        # root tokens use a 24-character body. Either reaches whatever
+        # its Vault policies allow, including stored secrets.
+        for kind in ("s", "b"):
+            prefix = "hv" + kind + "."
+            modern = "aB3xY9kQ-_" * 10  # 100 URL-safe characters
+            rules = {f["rule"] for f in scan_text("VAULT_TOKEN=" + prefix + modern)}
+            self.assertIn("S-061", rules)
+            legacy = "aB3xY9kQ" * 3  # 24 alphanumeric characters
+            rules = {f["rule"] for f in scan_text("VAULT_TOKEN=" + prefix + legacy)}
+            self.assertIn("S-061", rules)
+        # Short or in-between lookalikes and bare mentions must not trigger it.
+        prefix = "hv" + "s."
+        self.assertNotIn("S-061", {f["rule"] for f in scan_text(prefix + "a" * 23)})
+        self.assertNotIn("S-061", {f["rule"] for f in scan_text(prefix + "a" * 50)})
+        self.assertNotIn("S-061", {f["rule"] for f in scan_text("tokens start with " + prefix)})
+        # Recovery tokens are a different, short-lived credential type.
+        self.assertNotIn("S-061", {f["rule"] for f in scan_text("hv" + "r." + "a" * 100)})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
