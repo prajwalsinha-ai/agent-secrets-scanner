@@ -696,6 +696,24 @@ class TestSecretsScanner(unittest.TestCase):
         # A bare prefix mention in docs is not a key.
         self.assertNotIn("S-057", {f["rule"] for f in scan_text("personal keys start with phx_")})
 
+    def test_airtable_personal_access_token(self):
+        # Token built dynamically so no fake key sits in the repo.
+        # Airtable personal access tokens are pat + a 14-character
+        # alphanumeric id, a dot, then a 64-character hex secret.
+        # They act as the creating user within their scopes and base
+        # access, so a leak exposes the bases they can open. Legacy
+        # key... API keys stopped working in February 2024 and are
+        # deliberately not matched.
+        token = "pat" + "aB3xY9kQ7mN2pL" + "." + "0123456789abcdef" * 4
+        rules = {f["rule"] for f in scan_text("AIRTABLE_TOKEN=" + token)}
+        self.assertIn("S-058", rules)
+        # Short lookalikes and a bare prefix mention must not trigger it.
+        self.assertNotIn("S-058", {f["rule"] for f in scan_text("patshort.captions")})
+        self.assertNotIn("S-058", {f["rule"] for f in scan_text("tokens start with pat")})
+        # Wrong secret length must not trigger the rule.
+        short = "pat" + "aB3xY9kQ7mN2pL" + "." + "0123456789abcdef" * 3
+        self.assertNotIn("S-058", {f["rule"] for f in scan_text(short)})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
