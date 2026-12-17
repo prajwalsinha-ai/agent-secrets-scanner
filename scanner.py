@@ -64,6 +64,7 @@ RULES = [
     ("S-055", "high", r"\btgp_v1_[A-Za-z0-9_-]{16,}\b"),
     ("S-056", "high", r"(?i)(?:(?:cohere|co_api_key).{0,80}\b[A-Za-z0-9]{40}\b|\b[A-Za-z0-9]{40}\b.{0,80}(?:cohere|co_api_key))"),
     ("S-057", "high", r"\bphx_[A-Za-z0-9]{20,}\b"),
+    ("S-058", "high", r"\bpat[A-Za-z0-9]{14}\.[a-f0-9]{64}\b"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
