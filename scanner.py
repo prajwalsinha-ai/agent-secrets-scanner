@@ -67,6 +67,7 @@ RULES = [
     ("S-058", "high", r"\bpat[A-Za-z0-9]{14}\.[a-f0-9]{64}\b"),
     ("S-059", "high", r"\b(?:ntn_|secret_)[A-Za-z0-9]{30,}\b"),
     ("S-060", "high", r"\bfigd_[A-Za-z0-9_-]{20,}\b"),
+    ("S-061", "high", r"\bhv[sb]\.(?:[A-Za-z0-9]{24}|[A-Za-z0-9_-]{91,})(?![A-Za-z0-9_-])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
