@@ -714,6 +714,22 @@ class TestSecretsScanner(unittest.TestCase):
         short = "pat" + "aB3xY9kQ7mN2pL" + "." + "0123456789abcdef" * 3
         self.assertNotIn("S-058", {f["rule"] for f in scan_text(short)})
 
+
+    def test_notion_integration_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # Current Notion integration tokens start with ntn_ and older
+        # ones with secret_, followed by a long alphanumeric body.
+        # Either acts as the integration and can read and write the
+        # pages and databases shared with it.
+        body = "aB3xY9kQ" * 5  # 40 alphanumeric characters
+        for prefix in ("ntn_", "secret_"):
+            rules = {f["rule"] for f in scan_text("NOTION_TOKEN=" + prefix + body)}
+            self.assertIn("S-059", rules)
+        # Short lookalikes and bare prefix mentions must not trigger it.
+        self.assertNotIn("S-059", {f["rule"] for f in scan_text("ntn_" + "a" * 29)})
+        self.assertNotIn("S-059", {f["rule"] for f in scan_text("tokens start with ntn_ or secret_")})
+        self.assertNotIn("S-059", {f["rule"] for f in scan_text("secret_key_name_here")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
