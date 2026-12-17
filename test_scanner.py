@@ -730,6 +730,18 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-059", {f["rule"] for f in scan_text("tokens start with ntn_ or secret_")})
         self.assertNotIn("S-059", {f["rule"] for f in scan_text("secret_key_name_here")})
 
+    def test_figma_personal_access_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # Current Figma personal access tokens start with figd_ and
+        # carry a long URL-safe body. The token calls the Figma REST
+        # API as its owner, within the scopes it was granted.
+        body = "aB3xY9kQ-_" * 4  # 40 URL-safe characters
+        rules = {f["rule"] for f in scan_text("FIGMA_TOKEN=figd_" + body)}
+        self.assertIn("S-060", rules)
+        # Short lookalikes and bare prefix mentions must not trigger it.
+        self.assertNotIn("S-060", {f["rule"] for f in scan_text("figd_" + "a" * 19)})
+        self.assertNotIn("S-060", {f["rule"] for f in scan_text("tokens start with figd_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
