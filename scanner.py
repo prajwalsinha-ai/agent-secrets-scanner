@@ -70,6 +70,7 @@ RULES = [
     ("S-061", "high", r"\bhv[sb]\.(?:[A-Za-z0-9]{24}|[A-Za-z0-9_-]{91,})(?![A-Za-z0-9_-])"),
     ("S-062", "high", r"\bATATT3[A-Za-z0-9_=-]{50,400}(?![A-Za-z0-9_=-])"),
     ("S-063", "high", r"\bdapi[a-f0-9]{32}(?:-[0-9])?(?![A-Za-z0-9-])"),
+    ("S-064", "high", r"\bjina_[A-Za-z0-9_-]{60}(?![A-Za-z0-9_-])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
