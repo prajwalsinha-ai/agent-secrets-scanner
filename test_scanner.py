@@ -813,6 +813,26 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-064", {f["rule"] for f in scan_text("jina_" + body + "a")})
         self.assertNotIn("S-064", {f["rule"] for f in scan_text("keys start with jina_")})
 
+    def test_flyio_access_token(self):
+        # Tokens built dynamically so no fake token sits in the repo.
+        # Classic Fly.io organisation tokens are fo1_ plus exactly 43
+        # characters. Newer macaroon tokens use fm1a_, fm1r_ or fm2_
+        # plus a long base64 body of at least 100 characters, often
+        # with equals padding. A broad token can deploy apps, open
+        # SSH sessions and read or set app secrets.
+        classic = "aB3-_x" * 7 + "a"  # 43 URL-safe characters
+        rules = {f["rule"] for f in scan_text("FLY_API_TOKEN=" + "fo1_" + classic)}
+        self.assertIn("S-065", rules)
+        macaroon = "aB3+/x" * 17  # 102 base64 characters
+        for prefix in ("fm1a_", "fm1r_", "fm2_"):
+            rules = {f["rule"] for f in scan_text(prefix + macaroon + "==")}
+            self.assertIn("S-065", rules)
+        # Short, long and bare mentions must not trigger it.
+        self.assertNotIn("S-065", {f["rule"] for f in scan_text("fo1_" + classic[:42])})
+        self.assertNotIn("S-065", {f["rule"] for f in scan_text("fo1_" + classic + "a")})
+        self.assertNotIn("S-065", {f["rule"] for f in scan_text("fm2_" + macaroon[:99])})
+        self.assertNotIn("S-065", {f["rule"] for f in scan_text("tokens start with fo1_ or fm2_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
