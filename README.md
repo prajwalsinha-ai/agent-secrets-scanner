@@ -69,6 +69,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-059 | high | Notion integration token (current ntn_ or legacy secret_ form) |
 | S-060 | high | Figma personal access token |
 | S-061 | high | HashiCorp Vault service or batch token |
+| S-062 | high | Atlassian API token (Jira, Confluence, Bitbucket) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -107,7 +108,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-062`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-063`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
