@@ -783,6 +783,23 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-062", {f["rule"] for f in scan_text("atatt3" + body)})
         self.assertNotIn("S-062", {f["rule"] for f in scan_text("tokens start with ATATT3")})
 
+    def test_databricks_personal_access_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # Databricks personal access tokens start with dapi followed
+        # by exactly 32 lowercase hex characters, sometimes with a
+        # dash and a single digit at the end. The token calls the
+        # workspace REST API as its owner.
+        body = "0123456789abcdef" * 2  # 32 lowercase hex characters
+        rules = {f["rule"] for f in scan_text("DATABRICKS_TOKEN=" + "dapi" + body)}
+        self.assertIn("S-063", rules)
+        rules = {f["rule"] for f in scan_text("dapi" + body + "-2")}
+        self.assertIn("S-063", rules)
+        # Short, long, uppercase and bare mentions must not trigger it.
+        self.assertNotIn("S-063", {f["rule"] for f in scan_text("dapi" + body[:31])})
+        self.assertNotIn("S-063", {f["rule"] for f in scan_text("dapi" + body + "a")})
+        self.assertNotIn("S-063", {f["rule"] for f in scan_text("dapi" + body.upper())})
+        self.assertNotIn("S-063", {f["rule"] for f in scan_text("tokens start with dapi")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
