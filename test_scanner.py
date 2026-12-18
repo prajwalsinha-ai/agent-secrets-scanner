@@ -800,6 +800,19 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-063", {f["rule"] for f in scan_text("dapi" + body.upper())})
         self.assertNotIn("S-063", {f["rule"] for f in scan_text("tokens start with dapi")})
 
+    def test_jina_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Jina AI keys are 65 characters long and start with jina_,
+        # leaving a 60 character body. One key covers Reader, Search,
+        # Embeddings and Reranker and spends the account token balance.
+        body = "aB3-_x" * 10  # 60 URL-safe characters
+        rules = {f["rule"] for f in scan_text("JINA_API_KEY=" + "jina_" + body)}
+        self.assertIn("S-064", rules)
+        # Short, long and bare mentions must not trigger it.
+        self.assertNotIn("S-064", {f["rule"] for f in scan_text("jina_" + body[:59])})
+        self.assertNotIn("S-064", {f["rule"] for f in scan_text("jina_" + body + "a")})
+        self.assertNotIn("S-064", {f["rule"] for f in scan_text("keys start with jina_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
