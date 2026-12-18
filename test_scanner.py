@@ -764,6 +764,25 @@ class TestSecretsScanner(unittest.TestCase):
         # Recovery tokens are a different, short-lived credential type.
         self.assertNotIn("S-061", {f["rule"] for f in scan_text("hv" + "r." + "a" * 100)})
 
+    def test_atlassian_api_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # Current Atlassian API tokens start with ATATT3 (commonly
+        # ATATT3xFfGF0) followed by a long URL-safe body; Atlassian
+        # varies the length. The token acts as its owner on Jira,
+        # Confluence and Bitbucket within its scopes.
+        body = "xFfGF0" + "aB3xY9kQ-_" * 18  # 186 characters after ATATT3
+        rules = {f["rule"] for f in scan_text("JIRA_TOKEN=" + "ATATT3" + body)}
+        self.assertIn("S-062", rules)
+        # Equals padding at the end is part of some token bodies.
+        rules = {f["rule"] for f in scan_text("ATATT3" + body + "==")}
+        self.assertIn("S-062", rules)
+        # Short lookalikes, lowercase prefixes and bare mentions must
+        # not trigger it. Older prefix-less tokens are deliberately
+        # not matched: without context they look like any short string.
+        self.assertNotIn("S-062", {f["rule"] for f in scan_text("ATATT3" + "a" * 49)})
+        self.assertNotIn("S-062", {f["rule"] for f in scan_text("atatt3" + body)})
+        self.assertNotIn("S-062", {f["rule"] for f in scan_text("tokens start with ATATT3")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
