@@ -893,6 +893,25 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-068", {f["rule"] for f in scan_text("pk_live_" + body)})
         self.assertNotIn("S-068", {f["rule"] for f in scan_text("restricted keys start with rk_live_")})
 
+    def test_heroku_api_key_v2(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Heroku API keys in the current v2 format start with
+        # HRKU-AA followed by 58 letters, digits, underscores or
+        # hyphens. The key authenticates to the Heroku Platform API
+        # as its owner, so a leaked one can deploy, reconfigure or
+        # delete apps and read their config vars.
+        body = "aB3xY9_-" * 7 + "aB"  # 58 characters
+        rules = {f["rule"] for f in scan_text("HEROKU_API_KEY=" + "HRKU-AA" + body)}
+        self.assertIn("S-069", rules)
+        # Short or over-long bodies, a different prefix and bare
+        # mentions of the prefix must not trigger it. The older
+        # UUID form is deliberately not matched: without a nearby
+        # heroku keyword it is indistinguishable from any UUID.
+        self.assertNotIn("S-069", {f["rule"] for f in scan_text("HRKU-AA" + body[:57])})
+        self.assertNotIn("S-069", {f["rule"] for f in scan_text("HRKU-AA" + body + "x")})
+        self.assertNotIn("S-069", {f["rule"] for f in scan_text("HRKU-AB" + body)})
+        self.assertNotIn("S-069", {f["rule"] for f in scan_text("heroku keys start with HRKU-AA")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
