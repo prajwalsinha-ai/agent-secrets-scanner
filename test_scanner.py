@@ -875,6 +875,24 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-067", {f["rule"] for f in scan_text(unknown)})
         self.assertNotIn("S-067", {f["rule"] for f in scan_text("generate a tskey-auth key in the admin console")})
 
+    def test_stripe_restricted_live_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Stripe restricted keys start with rk_live_ (or rk_test_ in
+        # test mode) followed by 24 or more letters/digits. They are
+        # server-side secret keys limited to the permissions granted
+        # at creation, and Stripe recommends them over full secret
+        # keys, especially when giving a key to an AI agent. S-011
+        # covers sk_live_ only, so a leaked rk_live_ key was missed.
+        body = "aB3xY9" * 8  # 48 alphanumeric characters
+        rules = {f["rule"] for f in scan_text("STRIPE_KEY=" + "rk_live_" + body)}
+        self.assertIn("S-068", rules)
+        # Short body, test-mode and publishable keys, and bare
+        # mentions of the prefix must not trigger it.
+        self.assertNotIn("S-068", {f["rule"] for f in scan_text("rk_live_" + body[:23])})
+        self.assertNotIn("S-068", {f["rule"] for f in scan_text("rk_test_" + body)})
+        self.assertNotIn("S-068", {f["rule"] for f in scan_text("pk_live_" + body)})
+        self.assertNotIn("S-068", {f["rule"] for f in scan_text("restricted keys start with rk_live_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
