@@ -76,6 +76,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-066 | high | Discord webhook URL (id and token in the path) |
 | S-067 | high | Tailscale key (tskey-auth/api/client/webhook/scim) |
 | S-068 | high | Stripe restricted live key (rk_live_) |
+| S-069 | high | Heroku API key (v2 HRKU-AA form) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -114,7 +115,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-069`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-070`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
