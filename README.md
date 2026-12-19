@@ -74,6 +74,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-064 | high | Jina AI API key |
 | S-065 | high | Fly.io access token (classic fo1_ or macaroon fm1a_/fm1r_/fm2_ form) |
 | S-066 | high | Discord webhook URL (id and token in the path) |
+| S-067 | high | Tailscale key (tskey-auth/api/client/webhook/scim) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
