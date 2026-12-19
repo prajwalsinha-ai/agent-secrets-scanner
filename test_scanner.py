@@ -854,6 +854,27 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-066", {f["rule"] for f in scan_text(other)})
         self.assertNotIn("S-066", {f["rule"] for f in scan_text("post to /api/webhooks/ with your token")})
 
+    def test_tailscale_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Tailscale keys are tskey-<type>-<id>-<secret>: auth keys
+        # enrol a device into the tailnet, api/client keys call the
+        # API, webhook/scim keys guard those endpoints. Default
+        # gitleaks rules do not detect them.
+        key_id = "k" + "Ab3dEf7h" + "CNTRL"
+        secret = "Zx9Qw8Er" * 4  # 32 characters
+        for kind in ("auth", "api", "client", "webhook", "scim"):
+            key = "tskey-" + kind + "-" + key_id + "-" + secret
+            rules = {f["rule"] for f in scan_text("TS_AUTHKEY=" + key)}
+            self.assertIn("S-067", rules)
+        # Short secret, missing secret segment, unknown type and
+        # bare mentions must not trigger it.
+        short = "tskey-auth-" + key_id + "-" + secret[:15]
+        self.assertNotIn("S-067", {f["rule"] for f in scan_text(short)})
+        self.assertNotIn("S-067", {f["rule"] for f in scan_text("tskey-auth-" + key_id)})
+        unknown = "tskey-foo-" + key_id + "-" + secret
+        self.assertNotIn("S-067", {f["rule"] for f in scan_text(unknown)})
+        self.assertNotIn("S-067", {f["rule"] for f in scan_text("generate a tskey-auth key in the admin console")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
