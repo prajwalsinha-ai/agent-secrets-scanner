@@ -833,6 +833,27 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-065", {f["rule"] for f in scan_text("fm2_" + macaroon[:99])})
         self.assertNotIn("S-065", {f["rule"] for f in scan_text("tokens start with fo1_ or fm2_")})
 
+    def test_discord_webhook_url(self):
+        # URL built dynamically so no fake webhook sits in the repo.
+        # A Discord webhook URL carries the webhook id (a snowflake)
+        # and its token in the path; anyone holding the full URL can
+        # post into the channel as the webhook, no login needed.
+        # The token is a long URL-safe string, commonly 68 chars.
+        hook_id = "123456789012345678"  # 18 digit snowflake shape
+        token = "aB3-_x" * 11 + "ab"  # 68 URL-safe characters
+        for host in ("discord.com", "discordapp.com", "canary.discord.com"):
+            url = "https://" + host + "/api/webhooks/" + hook_id + "/" + token
+            rules = {f["rule"] for f in scan_text("DISCORD_WEBHOOK=" + url)}
+            self.assertIn("S-066", rules)
+        # Short token, short id, other hosts and bare mentions of the
+        # endpoint must not trigger it.
+        base = "https://" + "discord.com" + "/api/webhooks/"
+        self.assertNotIn("S-066", {f["rule"] for f in scan_text(base + hook_id + "/" + token[:59])})
+        self.assertNotIn("S-066", {f["rule"] for f in scan_text(base + hook_id[:16] + "/" + token)})
+        other = "https://" + "example.com" + "/api/webhooks/" + hook_id + "/" + token
+        self.assertNotIn("S-066", {f["rule"] for f in scan_text(other)})
+        self.assertNotIn("S-066", {f["rule"] for f in scan_text("post to /api/webhooks/ with your token")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
