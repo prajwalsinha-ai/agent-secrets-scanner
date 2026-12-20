@@ -944,6 +944,27 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-071", {f["rule"] for f in scan_text("fx_" + body)})
         self.assertNotIn("S-071", {f["rule"] for f in scan_text("fireworks keys start with fw_")})
 
+    def test_modal_proxy_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # A Modal proxy token is a token id and token secret joined
+        # with a period, wk-<id>.ws-<secret>, sent as one Bearer
+        # value to Modal Model APIs and billed to the workspace.
+        # Body lengths are not documented, so each side needs at
+        # least 16 alphanumeric characters.
+        token_id = "aB3xY9zQ" * 3  # 24 alphanumeric characters
+        token_secret = "mN4pR8sT" * 3
+        token = "wk-" + token_id + ".ws-" + token_secret
+        rules = {f["rule"] for f in scan_text("MODAL_PROXY_TOKEN=" + token)}
+        self.assertIn("S-072", rules)
+        # Either half alone, a short half, the ak-/as- API token
+        # pair (a different credential type) and bare mentions of
+        # the prefixes must not trigger it.
+        self.assertNotIn("S-072", {f["rule"] for f in scan_text("wk-" + token_id)})
+        self.assertNotIn("S-072", {f["rule"] for f in scan_text("ws-" + token_secret)})
+        self.assertNotIn("S-072", {f["rule"] for f in scan_text("wk-short.ws-" + token_secret)})
+        self.assertNotIn("S-072", {f["rule"] for f in scan_text("ak-" + token_id + ".as-" + token_secret)})
+        self.assertNotIn("S-072", {f["rule"] for f in scan_text("modal proxy tokens look like wk-...ws-...")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
