@@ -77,6 +77,7 @@ RULES = [
     ("S-068", "high", r"\brk_live_[A-Za-z0-9]{24,}\b"),
     ("S-069", "high", r"\bHRKU-AA[A-Za-z0-9_-]{58}(?![A-Za-z0-9_-])"),
     ("S-070", "high", r"\bcsk-[a-z0-9]{48}(?![a-z0-9])"),
+    ("S-071", "high", r"\bfw_[A-Za-z0-9]{40}(?![A-Za-z0-9])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
