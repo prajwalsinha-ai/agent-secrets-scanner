@@ -912,6 +912,22 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-069", {f["rule"] for f in scan_text("HRKU-AB" + body)})
         self.assertNotIn("S-069", {f["rule"] for f in scan_text("heroku keys start with HRKU-AA")})
 
+    def test_cerebras_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Cerebras Inference keys start with csk- followed by
+        # exactly 48 lowercase letters or digits. The key spends
+        # the account's inference credits, so a leaked one can be
+        # used by anyone until it is deleted in the console.
+        body = "a1b2c3d4" * 6  # 48 lowercase alphanumeric characters
+        rules = {f["rule"] for f in scan_text("CEREBRAS_API_KEY=" + "csk-" + body)}
+        self.assertIn("S-070", rules)
+        # Short or over-long bodies, uppercase characters and bare
+        # mentions of the prefix must not trigger it.
+        self.assertNotIn("S-070", {f["rule"] for f in scan_text("csk-" + body[:47])})
+        self.assertNotIn("S-070", {f["rule"] for f in scan_text("csk-" + body + "x")})
+        self.assertNotIn("S-070", {f["rule"] for f in scan_text("csk-" + body.upper())})
+        self.assertNotIn("S-070", {f["rule"] for f in scan_text("cerebras keys start with csk-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
