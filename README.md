@@ -79,6 +79,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-069 | high | Heroku API key (v2 HRKU-AA form) |
 | S-070 | high | Cerebras API key (csk- form) |
 | S-071 | high | Fireworks AI API key (fw_ form) |
+| S-072 | high | Modal proxy token (wk- id and ws- secret joined with a period) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -117,7 +118,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-072`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-073`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
