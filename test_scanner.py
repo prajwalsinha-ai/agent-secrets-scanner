@@ -928,6 +928,22 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-070", {f["rule"] for f in scan_text("csk-" + body.upper())})
         self.assertNotIn("S-070", {f["rule"] for f in scan_text("cerebras keys start with csk-")})
 
+    def test_fireworks_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Fireworks AI keys start with fw_ followed by exactly 40
+        # alphanumeric characters. The key spends the account's
+        # inference credits, so a leaked one can be used by anyone
+        # until it is deleted in the Fireworks console.
+        body = "aB3xY9zQ" * 5  # 40 alphanumeric characters
+        rules = {f["rule"] for f in scan_text("FIREWORKS_API_KEY=" + "fw_" + body)}
+        self.assertIn("S-071", rules)
+        # Short or over-long bodies, a different prefix and bare
+        # mentions of the prefix must not trigger it.
+        self.assertNotIn("S-071", {f["rule"] for f in scan_text("fw_" + body[:39])})
+        self.assertNotIn("S-071", {f["rule"] for f in scan_text("fw_" + body + "x")})
+        self.assertNotIn("S-071", {f["rule"] for f in scan_text("fx_" + body)})
+        self.assertNotIn("S-071", {f["rule"] for f in scan_text("fireworks keys start with fw_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
