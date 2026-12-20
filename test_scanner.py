@@ -965,6 +965,30 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-072", {f["rule"] for f in scan_text("ak-" + token_id + ".as-" + token_secret)})
         self.assertNotIn("S-072", {f["rule"] for f in scan_text("modal proxy tokens look like wk-...ws-...")})
 
+    def test_openai_service_account_and_admin_key(self):
+        # Keys built dynamically so no fake key sits in the repo.
+        # OpenAI service account keys start with sk-svcacct- and
+        # organisation admin keys with sk-admin-, each followed by
+        # a long URL-safe body (58 or 74 chars, the T3BlbkFJ marker,
+        # then the same length again). An admin key drives the
+        # organisation management API and can create new keys, so
+        # it is the most sensitive OpenAI credential. S-003 covers
+        # sk- and sk-proj- only: the admin/svcacct segment stops
+        # its alphanumeric count well below 20, so both were missed.
+        admin_body = "aB3xY9zQ" * 7 + "aB"  # 58 characters
+        svc_body = "aB3xY9zQ" * 9 + "aB"  # 74 characters
+        admin_key = "sk-" + "admin-" + admin_body + "T3BlbkFJ" + admin_body
+        svc_key = "sk-" + "svcacct-" + svc_body + "T3BlbkFJ" + svc_body
+        rules = {f["rule"] for f in scan_text("OPENAI_ADMIN_KEY=" + admin_key)}
+        self.assertIn("S-073", rules)
+        rules = {f["rule"] for f in scan_text("OPENAI_API_KEY=" + svc_key)}
+        self.assertIn("S-073", rules)
+        # A short body, a project key (S-003's job) and bare
+        # mentions of the prefixes must not trigger it.
+        self.assertNotIn("S-073", {f["rule"] for f in scan_text("sk-" + "admin-" + admin_body[:39])})
+        self.assertNotIn("S-073", {f["rule"] for f in scan_text("sk-" + "proj-" + svc_body)})
+        self.assertNotIn("S-073", {f["rule"] for f in scan_text("admin keys start with sk-admin-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
