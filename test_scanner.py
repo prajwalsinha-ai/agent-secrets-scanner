@@ -989,6 +989,24 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-073", {f["rule"] for f in scan_text("sk-" + "proj-" + svc_body)})
         self.assertNotIn("S-073", {f["rule"] for f in scan_text("admin keys start with sk-admin-")})
 
+    def test_netlify_personal_access_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # Netlify personal access tokens are nfp_ plus 36
+        # alphanumeric characters (40 in total). The token acts as
+        # its creator on every team they belong to, with no scopes,
+        # so it can deploy, reconfigure or delete their sites.
+        body = "aB3xY9zQ" * 4 + "aB3x"  # 36 alphanumeric characters
+        rules = {f["rule"] for f in scan_text("NETLIFY_AUTH_TOKEN=nfp_" + body)}
+        self.assertIn("S-074", rules)
+        # Short, long and bare mentions must not trigger it.
+        self.assertNotIn("S-074", {f["rule"] for f in scan_text("nfp_" + body[:35])})
+        self.assertNotIn("S-074", {f["rule"] for f in scan_text("nfp_" + body + "x")})
+        self.assertNotIn("S-074", {f["rule"] for f in scan_text("tokens start with nfp_")})
+        # CLI, OAuth, app and build tokens use other nf prefixes and
+        # are different credential types, not matched by this rule.
+        for prefix in ("nfc_", "nfo_", "nfu_", "nfb_"):
+            self.assertNotIn("S-074", {f["rule"] for f in scan_text(prefix + body)})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
