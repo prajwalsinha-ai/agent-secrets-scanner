@@ -1024,6 +1024,28 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-075", {f["rule"] for f in scan_text("sk-ant-" + "api03-" + body + "AA")})
         self.assertNotIn("S-075", {f["rule"] for f in scan_text("admin keys start with sk-ant-admin01-")})
 
+    def test_age_secret_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # An age secret key is AGE-SECRET-KEY-1 plus at least 58
+        # uppercase bech32 characters (classic X25519 form; newer
+        # hybrid keys are longer). Whoever holds it can decrypt
+        # everything encrypted to the matching age1 public key,
+        # which is why SOPS and age setups keep it off the repo.
+        body = "QPZRY9X8" * 7 + "QP"  # 58 bech32 characters
+        key = "AGE-SECRET-" + "KEY-1" + body
+        rules = {f["rule"] for f in scan_text("SOPS_AGE_KEY=" + key)}
+        self.assertIn("S-076", rules)
+        # A longer hybrid-style body still matches.
+        rules = {f["rule"] for f in scan_text(key + "QPZRY9X8" * 10)}
+        self.assertIn("S-076", rules)
+        # Short body, non-bech32 characters (B, I, O, 1 are not in
+        # the alphabet), a public age1 key and a bare mention of
+        # the prefix must not trigger it.
+        self.assertNotIn("S-076", {f["rule"] for f in scan_text("AGE-SECRET-" + "KEY-1" + body[:57])})
+        self.assertNotIn("S-076", {f["rule"] for f in scan_text("AGE-SECRET-" + "KEY-1" + "B" * 58)})
+        self.assertNotIn("S-076", {f["rule"] for f in scan_text("age1" + body.lower())})
+        self.assertNotIn("S-076", {f["rule"] for f in scan_text("secret keys start with AGE-SECRET-KEY-1")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
