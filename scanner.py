@@ -83,6 +83,7 @@ RULES = [
     ("S-074", "high", r"\bnfp_[A-Za-z0-9]{36}(?![A-Za-z0-9])"),
     ("S-075", "high", r"\bsk-ant-admin01-[A-Za-z0-9_-]{93}AA(?![A-Za-z0-9_-])"),
     ("S-076", "high", r"\bAGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58,}(?![QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L])"),
+    ("S-077", "high", r"\bpul-[a-f0-9]{40}(?![A-Za-z0-9])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
