@@ -1007,6 +1007,23 @@ class TestSecretsScanner(unittest.TestCase):
         for prefix in ("nfc_", "nfo_", "nfu_", "nfb_"):
             self.assertNotIn("S-074", {f["rule"] for f in scan_text(prefix + body)})
 
+    def test_anthropic_admin_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Anthropic Admin API keys are sk-ant-admin01- plus 93
+        # URL-safe characters ending in AA. They have no scopes:
+        # one key can manage users, workspaces and every other
+        # key in the organisation, so a leak is root-level.
+        body = "aB3xY9zQ" * 11 + "aB3xY"  # 93 characters
+        key = "sk-ant-" + "admin01-" + body + "AA"
+        rules = {f["rule"] for f in scan_text("ANTHROPIC_ADMIN_KEY=" + key)}
+        self.assertIn("S-075", rules)
+        # Short body, wrong ending, an inference key (S-014's job)
+        # and a bare mention of the prefix must not trigger it.
+        self.assertNotIn("S-075", {f["rule"] for f in scan_text("sk-ant-" + "admin01-" + body[:92] + "AA")})
+        self.assertNotIn("S-075", {f["rule"] for f in scan_text("sk-ant-" + "admin01-" + body + "BB")})
+        self.assertNotIn("S-075", {f["rule"] for f in scan_text("sk-ant-" + "api03-" + body + "AA")})
+        self.assertNotIn("S-075", {f["rule"] for f in scan_text("admin keys start with sk-ant-admin01-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
