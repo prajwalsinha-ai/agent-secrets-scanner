@@ -1046,6 +1046,26 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-076", {f["rule"] for f in scan_text("age1" + body.lower())})
         self.assertNotIn("S-076", {f["rule"] for f in scan_text("secret keys start with AGE-SECRET-KEY-1")})
 
+    def test_pulumi_access_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # Pulumi access tokens are pul- plus exactly 40 lowercase
+        # hexadecimal characters. Personal, organisation and team
+        # tokens all share the form. A token logs the CLI in
+        # non-interactively and grants access to the owner's
+        # stacks, whose configuration may hold further secrets,
+        # and a deploy-capable token can change the infrastructure
+        # those stacks manage.
+        body = "a1b2c3d4e5" * 4  # 40 lowercase hex characters
+        rules = {f["rule"] for f in scan_text("PULUMI_ACCESS_TOKEN=" + "pul-" + body)}
+        self.assertIn("S-077", rules)
+        # Short, long, uppercase and non-hex bodies, and a bare
+        # mention of the prefix, must not trigger it.
+        self.assertNotIn("S-077", {f["rule"] for f in scan_text("pul-" + body[:39])})
+        self.assertNotIn("S-077", {f["rule"] for f in scan_text("pul-" + body + "a")})
+        self.assertNotIn("S-077", {f["rule"] for f in scan_text("pul-" + body.upper())})
+        self.assertNotIn("S-077", {f["rule"] for f in scan_text("pul-" + "g" * 40)})
+        self.assertNotIn("S-077", {f["rule"] for f in scan_text("tokens start with pul-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
