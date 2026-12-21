@@ -83,6 +83,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-073 | high | OpenAI service account or organisation admin key (sk-svcacct- / sk-admin- form) |
 | S-074 | high | Netlify personal access token (nfp_ form) |
 | S-075 | high | Anthropic Admin API key (sk-ant-admin01- form, no scopes) |
+| S-076 | high | age secret key (AGE-SECRET-KEY-1 form; decrypts everything encrypted to its public key) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -121,7 +122,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-076`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-077`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
