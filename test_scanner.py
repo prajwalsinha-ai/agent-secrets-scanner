@@ -1102,6 +1102,24 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-079", {f["rule"] for f in scan_text("ruby" + "gems_" + "g" * 48)})
         self.assertNotIn("S-079", {f["rule"] for f in scan_text("keys start with rubygems_")})
 
+    def test_slack_app_level_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # Slack app-level tokens are xapp-<digit>-<9 to 12 uppercase
+        # letters/digits>-<10 to 15 digits>-<64 lowercase hex>. They
+        # open Socket Mode connections as the app, so a holder can
+        # receive the events and payloads the app is subscribed to.
+        tail = "a1b2c3d4" * 8  # 64 lowercase hex characters
+        token = "xa" + "pp-1-A0123456789-12345678901234-" + tail
+        rules = {f["rule"] for f in scan_text("SLACK_APP_TOKEN=" + token)}
+        self.assertIn("S-080", rules)
+        # Short tail, long tail, uppercase tail, a bot token shape
+        # and a bare mention of the prefix must not trigger it.
+        self.assertNotIn("S-080", {f["rule"] for f in scan_text(token[:-1])})
+        self.assertNotIn("S-080", {f["rule"] for f in scan_text(token + "a")})
+        self.assertNotIn("S-080", {f["rule"] for f in scan_text(token[:-64] + tail.upper())})
+        self.assertNotIn("S-080", {f["rule"] for f in scan_text("xoxb-1234567890-1234567890-" + "aB3" * 8)})
+        self.assertNotIn("S-080", {f["rule"] for f in scan_text("app tokens start with xapp-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
