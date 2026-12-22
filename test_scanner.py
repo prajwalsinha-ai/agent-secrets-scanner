@@ -1084,6 +1084,24 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-078", {f["rule"] for f in scan_text("pk_live_" + body)})
         self.assertNotIn("S-078", {f["rule"] for f in scan_text("webhook secrets start with whsec_")})
 
+    def test_rubygems_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # RubyGems API keys are rubygems_ plus exactly 48 lowercase
+        # hexadecimal characters. A key with push scope can publish
+        # or yank gems as its owner, so a leaked one can ship a
+        # malicious version of a trusted library to everyone who
+        # installs it.
+        body = "a1b2c3d4e5f6" * 4  # 48 lowercase hex characters
+        rules = {f["rule"] for f in scan_text("GEM_HOST_API_KEY=" + "ruby" + "gems_" + body)}
+        self.assertIn("S-079", rules)
+        # Short, long, uppercase and non-hex bodies, and a bare
+        # mention of the prefix, must not trigger it.
+        self.assertNotIn("S-079", {f["rule"] for f in scan_text("ruby" + "gems_" + body[:47])})
+        self.assertNotIn("S-079", {f["rule"] for f in scan_text("ruby" + "gems_" + body + "a")})
+        self.assertNotIn("S-079", {f["rule"] for f in scan_text("ruby" + "gems_" + body.upper())})
+        self.assertNotIn("S-079", {f["rule"] for f in scan_text("ruby" + "gems_" + "g" * 48)})
+        self.assertNotIn("S-079", {f["rule"] for f in scan_text("keys start with rubygems_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
