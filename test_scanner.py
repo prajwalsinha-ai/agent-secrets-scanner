@@ -1120,6 +1120,26 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-080", {f["rule"] for f in scan_text("xoxb-1234567890-1234567890-" + "aB3" * 8)})
         self.assertNotIn("S-080", {f["rule"] for f in scan_text("app tokens start with xapp-")})
 
+    def test_terraform_cloud_api_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # HCP Terraform (Terraform Cloud) API tokens are 14
+        # alphanumeric characters, the literal label atlasv1, then
+        # a 60 to 70 character body. A user, team or organisation
+        # token can drive runs and read workspace state, which
+        # often holds further secrets in plain text.
+        prefix = "a1b2c3d4e5f6g7"  # 14 alphanumeric characters
+        body = "Ab3-_" * 13  # 65 characters
+        token = prefix + ".atlas" + "v1." + body
+        rules = {f["rule"] for f in scan_text("TF_TOKEN=" + token)}
+        self.assertIn("S-081", rules)
+        # Short prefix, short body, long body, an uppercase label
+        # and a bare mention of the label must not trigger it.
+        self.assertNotIn("S-081", {f["rule"] for f in scan_text(prefix[:13] + ".atlas" + "v1." + body)})
+        self.assertNotIn("S-081", {f["rule"] for f in scan_text(prefix + ".atlas" + "v1." + body[:59])})
+        self.assertNotIn("S-081", {f["rule"] for f in scan_text(prefix + ".atlas" + "v1." + body + "a" * 6)})
+        self.assertNotIn("S-081", {f["rule"] for f in scan_text(prefix + ".ATLAS" + "V1." + body)})
+        self.assertNotIn("S-081", {f["rule"] for f in scan_text("tokens contain atlasv1")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
