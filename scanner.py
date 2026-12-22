@@ -87,6 +87,7 @@ RULES = [
     ("S-078", "high", r"\bwhsec_[A-Za-z0-9]{32,}\b"),
     ("S-079", "high", r"\brubygems_[a-f0-9]{48}(?![A-Za-z0-9])"),
     ("S-080", "high", r"\bxapp-[0-9]-[A-Z0-9]{9,12}-[0-9]{10,15}-[a-f0-9]{64}(?![A-Za-z0-9])"),
+    ("S-081", "high", r"\b[A-Za-z0-9]{14}\.atlasv1\.[A-Za-z0-9\-_=]{60,70}(?![A-Za-z0-9\-_=])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
