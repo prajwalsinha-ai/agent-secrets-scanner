@@ -1066,6 +1066,24 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-077", {f["rule"] for f in scan_text("pul-" + "g" * 40)})
         self.assertNotIn("S-077", {f["rule"] for f in scan_text("tokens start with pul-")})
 
+    def test_stripe_webhook_signing_secret(self):
+        # Secret built dynamically so no fake secret sits in the repo.
+        # Stripe webhook signing secrets are whsec_ plus at least 32
+        # alphanumeric characters. Whoever holds one can forge
+        # Stripe webhook events that pass signature verification,
+        # faking payment confirmations an app then acts on.
+        body = "a1B2c3D4" * 4  # 32 alphanumeric characters
+        rules = {f["rule"] for f in scan_text("STRIPE_WEBHOOK_SECRET=" + "wh" + "sec_" + body)}
+        self.assertIn("S-078", rules)
+        # A longer body still matches.
+        rules = {f["rule"] for f in scan_text("wh" + "sec_" + body + "e5F6")}
+        self.assertIn("S-078", rules)
+        # Short body, a publishable key, and a bare mention of the
+        # prefix must not trigger it.
+        self.assertNotIn("S-078", {f["rule"] for f in scan_text("wh" + "sec_" + body[:31])})
+        self.assertNotIn("S-078", {f["rule"] for f in scan_text("pk_live_" + body)})
+        self.assertNotIn("S-078", {f["rule"] for f in scan_text("webhook secrets start with whsec_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
