@@ -1200,6 +1200,27 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-084", {f["rule"] for f in scan_text("commit " + body)})
         self.assertNotIn("S-084", {f["rule"] for f in scan_text("tokens start with " + prefix)})
 
+    def test_circleci_api_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # CircleCI personal and project API tokens are CCIPAT_ or
+        # CCIPRJ_, a 22 character identifier, an underscore, then
+        # exactly 40 lowercase hex characters (CircleCI token-format
+        # changelog; LeakWatch detection shape). A personal token
+        # acts as its owner against the CircleCI API.
+        ident = "Ab3dEf6h" + "Jk9mNp2q" + "Rs5tUv"  # 22 characters
+        body = "a1b2c3d4" * 5  # 40 hex characters
+        for prefix in ("CCI" + "PAT_", "CCI" + "PRJ_"):
+            token = prefix + ident + "_" + body
+            self.assertIn("S-085", {f["rule"] for f in scan_text("token = " + token)})
+        token = "CCI" + "PAT_" + ident + "_" + body
+        # Short identifier, short body, long body, an uppercase hex
+        # body and a bare mention of the prefix must not trigger it.
+        self.assertNotIn("S-085", {f["rule"] for f in scan_text(token[:13] + token[14:])})
+        self.assertNotIn("S-085", {f["rule"] for f in scan_text(token[:-1])})
+        self.assertNotIn("S-085", {f["rule"] for f in scan_text(token + "a")})
+        self.assertNotIn("S-085", {f["rule"] for f in scan_text(token[:-40] + body.upper())})
+        self.assertNotIn("S-085", {f["rule"] for f in scan_text("tokens start with CCI" + "PAT_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
