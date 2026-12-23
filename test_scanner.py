@@ -1180,6 +1180,26 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-083", {f["rule"] for f in scan_text("ops_" + "eyK" + "Ab3+" * 65)})
         self.assertNotIn("S-083", {f["rule"] for f in scan_text("service account tokens start with ops_")})
 
+    def test_sourcegraph_access_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # Sourcegraph access tokens are sgp_ plus 40 hex characters,
+        # optionally with a 16-hex instance segment or a local segment
+        # before the secret part (gitleaks sourcegraph-access-token).
+        # The token acts as its owner against the Sourcegraph API.
+        prefix = "sg" + "p_"
+        body = "a1b2c3d4" * 5  # 40 hex characters
+        self.assertIn("S-084", {f["rule"] for f in scan_text("token = " + prefix + body)})
+        self.assertIn("S-084", {f["rule"] for f in scan_text(prefix + "0123456789abcdef_" + body)})
+        self.assertIn("S-084", {f["rule"] for f in scan_text(prefix + "local_" + body)})
+        # A short body, a long body, a non-hex body, a bare 40-hex
+        # string (that is a git commit SHA shape) and a bare mention
+        # of the prefix must not trigger it.
+        self.assertNotIn("S-084", {f["rule"] for f in scan_text(prefix + body[:-1])})
+        self.assertNotIn("S-084", {f["rule"] for f in scan_text(prefix + body + "a")})
+        self.assertNotIn("S-084", {f["rule"] for f in scan_text(prefix + "g" * 40)})
+        self.assertNotIn("S-084", {f["rule"] for f in scan_text("commit " + body)})
+        self.assertNotIn("S-084", {f["rule"] for f in scan_text("tokens start with " + prefix)})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
