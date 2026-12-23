@@ -1140,6 +1140,28 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-081", {f["rule"] for f in scan_text(prefix + ".ATLAS" + "V1." + body)})
         self.assertNotIn("S-081", {f["rule"] for f in scan_text("tokens contain atlasv1")})
 
+    def test_gitlab_runner_authentication_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # A GitLab runner authentication token lets a runner fetch
+        # jobs; a cloned runner holding it can steal those jobs and
+        # whatever secrets they carry. Classic form is glrt- plus
+        # exactly 20 characters. The routable form is glrt-t, a
+        # digit, an underscore, a longer body, then two dot
+        # separated suffixes.
+        prefix = "gl" + "rt-"
+        classic = prefix + "Ab3_-" * 4  # 20 characters
+        routable = prefix + "t1_" + "Ab3_-" * 8 + ".01.abc1234"
+        self.assertIn("S-082", {f["rule"] for f in scan_text("token = " + classic)})
+        self.assertIn("S-082", {f["rule"] for f in scan_text("token = " + routable)})
+        # Short classic, long classic, routable without its suffixes,
+        # a personal access token shape and a bare mention of the
+        # prefix must not trigger it.
+        self.assertNotIn("S-082", {f["rule"] for f in scan_text(classic[:-1])})
+        self.assertNotIn("S-082", {f["rule"] for f in scan_text(classic + "a")})
+        self.assertNotIn("S-082", {f["rule"] for f in scan_text(routable.rsplit(".", 2)[0])})
+        self.assertNotIn("S-082", {f["rule"] for f in scan_text("gl" + "pat-" + "Ab3_-" * 4)})
+        self.assertNotIn("S-082", {f["rule"] for f in scan_text("runner tokens start with " + prefix)})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
