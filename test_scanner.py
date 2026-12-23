@@ -1162,6 +1162,24 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-082", {f["rule"] for f in scan_text("gl" + "pat-" + "Ab3_-" * 4)})
         self.assertNotIn("S-082", {f["rule"] for f in scan_text("runner tokens start with " + prefix)})
 
+    def test_onepassword_service_account_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # 1Password service account tokens start with ops_ followed
+        # by a base64 JSON envelope (eyJ) and a long body; gitleaks
+        # requires at least 250 body characters. Possession alone
+        # reads every vault granted to the service account, with no
+        # master password or biometric prompt.
+        prefix = "ops_" + "eyJ"
+        token = prefix + "Ab3+" * 65  # 260 body characters
+        rules = {f["rule"] for f in scan_text("OP_SERVICE_ACCOUNT_TOKEN=" + token)}
+        self.assertIn("S-083", rules)
+        # A short body, a missing envelope marker, a near prefix
+        # and a bare mention of the prefix must not trigger it.
+        self.assertNotIn("S-083", {f["rule"] for f in scan_text(prefix + "Ab3+" * 62)})
+        self.assertNotIn("S-083", {f["rule"] for f in scan_text("ops_" + "Ab3+" * 65)})
+        self.assertNotIn("S-083", {f["rule"] for f in scan_text("ops_" + "eyK" + "Ab3+" * 65)})
+        self.assertNotIn("S-083", {f["rule"] for f in scan_text("service account tokens start with ops_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
