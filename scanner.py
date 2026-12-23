@@ -91,6 +91,7 @@ RULES = [
     ("S-082", "high", r"\bglrt-(?:[A-Za-z0-9_-]{20}(?![A-Za-z0-9_-])|t[0-9]_[A-Za-z0-9_-]{27,300}\.[a-z0-9]{2}\.[a-z0-9]{7,12}(?![A-Za-z0-9]))"),
     ("S-083", "high", r"\bops_eyJ[A-Za-z0-9+/_-]{250,}={0,3}(?![A-Za-z0-9+/_=-])"),
     ("S-084", "high", r"\bsgp_(?:(?:[a-fA-F0-9]{16}|local)_)?[a-fA-F0-9]{40}(?![A-Za-z0-9])"),
+    ("S-085", "high", r"\bCCI(?:PAT|PRJ)_[A-Za-z0-9]{22}_[a-f0-9]{40}(?![A-Za-z0-9])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
