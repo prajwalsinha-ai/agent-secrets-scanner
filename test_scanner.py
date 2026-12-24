@@ -1284,6 +1284,22 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-088", {f["rule"] for f in scan_text("pa" + "t-na1-" + uuid_body + "a")})
         self.assertNotIn("S-088", {f["rule"] for f in scan_text("tokens start with pa" + "t-na1-")})
 
+    def test_aws_temporary_access_key_id(self):
+        # Key id built dynamically so no fake key sits in the repo.
+        # Temporary STS credentials start with ASIA plus 16 uppercase
+        # letters/digits (20 chars total), like long-term AKIA keys;
+        # S-001 only knows AKIA, so session keys in CI logs slipped past.
+        token = "AS" + "IA" + "J7K2M9QX4PZ8R3T6"
+        self.assertIn("S-089", {f["rule"] for f in scan_text("aws_access_key_id = " + token)})
+        # Short body, lowercase body, extra trailing character, an IAM
+        # user identifier prefix (AIDA, not a credential) and a bare
+        # mention of the prefix must not trigger it.
+        self.assertNotIn("S-089", {f["rule"] for f in scan_text(token[:-1])})
+        self.assertNotIn("S-089", {f["rule"] for f in scan_text(token.lower())})
+        self.assertNotIn("S-089", {f["rule"] for f in scan_text(token + "A")})
+        self.assertNotIn("S-089", {f["rule"] for f in scan_text("AI" + "DA" + token[4:])})
+        self.assertNotIn("S-089", {f["rule"] for f in scan_text("temporary keys start with AS" + "IA")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
