@@ -1266,6 +1266,24 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-087", {f["rule"] for f in scan_text("bk" + "ua_" + body[:20] + "_" + body[20:])})
         self.assertNotIn("S-087", {f["rule"] for f in scan_text("tokens start with bk" + "ua_")})
 
+    def test_hubspot_private_app_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # HubSpot private app tokens look like pat-na1-<uuid> or
+        # pat-eu1-<uuid> by data residency region and act as a
+        # bearer credential for the whole portal within its scopes.
+        uuid_body = "-".join(["a1b2c3d4", "e5f6", "4a7b", "8c9d", "0e1f2a3b4c5d"])
+        for region in ("na1", "eu1"):
+            token = "pa" + "t-" + region + "-" + uuid_body
+            self.assertIn("S-088", {f["rule"] for f in scan_text("token = " + token)})
+        # Bare UUID, missing region digit, short UUID segment, extra
+        # trailing character and a bare mention of the prefix must
+        # not trigger it.
+        self.assertNotIn("S-088", {f["rule"] for f in scan_text(uuid_body)})
+        self.assertNotIn("S-088", {f["rule"] for f in scan_text("pa" + "t-na-" + uuid_body)})
+        self.assertNotIn("S-088", {f["rule"] for f in scan_text("pa" + "t-na1-" + uuid_body[:-1])})
+        self.assertNotIn("S-088", {f["rule"] for f in scan_text("pa" + "t-na1-" + uuid_body + "a")})
+        self.assertNotIn("S-088", {f["rule"] for f in scan_text("tokens start with pa" + "t-na1-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
