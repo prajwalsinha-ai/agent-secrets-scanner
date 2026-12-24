@@ -1245,6 +1245,27 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-086", {f["rule"] for f in scan_text(key + "a")})
         self.assertNotIn("S-086", {f["rule"] for f in scan_text("keys start with " + prefix)})
 
+    def test_buildkite_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # Buildkite documents bkua_ API access tokens, bkct_/bkar_
+        # agent tokens, bkpat_/bkps_ portal tokens and short-lived
+        # bktx_/bkwi_/bkjat_ forms, all alphanumeric after the
+        # prefix; the shortest masked example is 53 characters.
+        # A leaked agent token can register a rogue agent that
+        # receives jobs and their secrets.
+        body = "Ab3dEf6h" * 6 + "Jk9mN"  # 53 characters
+        for prefix in ("bk" + "ua_", "bk" + "ct_", "bk" + "pat_"):
+            token = prefix + body
+            self.assertIn("S-087", {f["rule"] for f in scan_text("token = " + token)})
+        # Placeholder, short body, unknown prefix, an underscore
+        # splitting the body and a bare mention of the prefix must
+        # not trigger it.
+        self.assertNotIn("S-087", {f["rule"] for f in scan_text("bk" + "ua_xxx")})
+        self.assertNotIn("S-087", {f["rule"] for f in scan_text("bk" + "ua_" + body[:39])})
+        self.assertNotIn("S-087", {f["rule"] for f in scan_text("bk" + "zz_" + body)})
+        self.assertNotIn("S-087", {f["rule"] for f in scan_text("bk" + "ua_" + body[:20] + "_" + body[20:])})
+        self.assertNotIn("S-087", {f["rule"] for f in scan_text("tokens start with bk" + "ua_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
