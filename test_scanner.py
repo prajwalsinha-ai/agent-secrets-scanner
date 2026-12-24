@@ -1221,6 +1221,30 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-085", {f["rule"] for f in scan_text(token[:-40] + body.upper())})
         self.assertNotIn("S-085", {f["rule"] for f in scan_text("tokens start with CCI" + "PAT_")})
 
+
+    def test_supabase_secret_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Supabase secret keys are sb_secret_, a 22 character random
+        # part, an underscore, then an 8 character checksum. They
+        # replace the legacy service_role key, bypass row level
+        # security, and give full access to a project data. The
+        # publishable key is public and must not trigger this rule.
+        prefix = "sb_" + "secret_"
+        random_part = "Ab3dEf6h" + "Jk9mNp2q" + "Rs5tUv"  # 22 characters
+        checksum = "a1B2c3D4"  # 8 characters
+        key = prefix + random_part + "_" + checksum
+        self.assertIn("S-086", {f["rule"] for f in scan_text("key = " + key)})
+        # Publishable key, short random part, missing checksum,
+        # short checksum, long checksum and a bare mention of the
+        # prefix must not trigger it.
+        publishable = "sb_" + "publishable_" + random_part + "_" + checksum
+        self.assertNotIn("S-086", {f["rule"] for f in scan_text(publishable)})
+        self.assertNotIn("S-086", {f["rule"] for f in scan_text(prefix + random_part[:-1] + "_" + checksum)})
+        self.assertNotIn("S-086", {f["rule"] for f in scan_text(prefix + random_part)})
+        self.assertNotIn("S-086", {f["rule"] for f in scan_text(key[:-1])})
+        self.assertNotIn("S-086", {f["rule"] for f in scan_text(key + "a")})
+        self.assertNotIn("S-086", {f["rule"] for f in scan_text("keys start with " + prefix)})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
