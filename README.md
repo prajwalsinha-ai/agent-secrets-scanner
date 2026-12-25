@@ -97,6 +97,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-087 | high | Buildkite token (bkua_ API access, bkct_/bkar_ agent, bkpat_/bkps_ portal and short-lived forms; can trigger builds or register a rogue agent) |
 | S-088 | high | HubSpot private app access token (pat-na1-/pat-eu1- form with a UUID body; bearer access to the portal within its scopes) |
 | S-089 | high | AWS temporary access key ID (ASIA form, 16 uppercase letters/digits; STS session credential, S-001 covers long-term AKIA only) |
+| S-090 | high | Cartesia API key (sk_car_ form, admin sk_car_admin_ included; generates voice audio billed to the account) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -135,7 +136,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-090`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-091`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
