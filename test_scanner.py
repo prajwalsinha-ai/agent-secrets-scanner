@@ -1337,6 +1337,21 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-091", {f["rule"] for f in scan_text("DEEPGRAM_API_KEY=<redacted>")})
         self.assertNotIn("S-091", {f["rule"] for f in scan_text("set your deepgram key in the console")})
 
+    def test_runpod_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # RunPod scoped API keys start with rpa_ followed by a long
+        # alphanumeric body. A holder can create pods and call
+        # serverless endpoints billed to the account balance.
+        body = "Ab3dEf6h" + "Ij9kLm2n" + "Op4qRs7t" + "Uv8wXy1z"
+        token = "rp" + "a_" + body
+        self.assertIn("S-092", {f["rule"] for f in scan_text("RUNPOD_API_KEY=" + token)})
+        # Short body, wrong prefix, a placeholder and a bare mention
+        # of the prefix must not trigger it.
+        self.assertNotIn("S-092", {f["rule"] for f in scan_text("rp" + "a_" + body[:19])})
+        self.assertNotIn("S-092", {f["rule"] for f in scan_text("rp" + "b_" + body)})
+        self.assertNotIn("S-092", {f["rule"] for f in scan_text("RUNPOD_API_KEY=your-key-here")})
+        self.assertNotIn("S-092", {f["rule"] for f in scan_text("new keys start with rp" + "a_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
