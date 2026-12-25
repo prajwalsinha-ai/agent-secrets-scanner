@@ -1352,6 +1352,24 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-092", {f["rule"] for f in scan_text("RUNPOD_API_KEY=your-key-here")})
         self.assertNotIn("S-092", {f["rule"] for f in scan_text("new keys start with rp" + "a_")})
 
+    def test_mistral_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Mistral keys have no prefix: exactly 32 letters and
+        # digits, sent as a Bearer token. A holder can run models
+        # billed to the workspace. The word mistral must sit
+        # nearby, because a bare 32-character string is common.
+        body = "Ab3dEf6h" + "Ij9kLm2n" + "Op4qRs7t" + "Uv8wXy1z"
+        self.assertEqual(len(body), 32)
+        self.assertIn("S-093", {f["rule"] for f in scan_text("MISTRAL_API_KEY=" + body)})
+        self.assertIn("S-093", {f["rule"] for f in scan_text(body + "  # mistral workspace key")})
+        # Bare value, short or long body, placeholder and a bare
+        # mention must not trigger it.
+        self.assertNotIn("S-093", {f["rule"] for f in scan_text("value " + body)})
+        self.assertNotIn("S-093", {f["rule"] for f in scan_text("MISTRAL_API_KEY=" + body[:31])})
+        self.assertNotIn("S-093", {f["rule"] for f in scan_text("MISTRAL_API_KEY=" + body + "A")})
+        self.assertNotIn("S-093", {f["rule"] for f in scan_text("MISTRAL_API_KEY=your-key-here")})
+        self.assertNotIn("S-093", {f["rule"] for f in scan_text("set your mistral key in the console")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
