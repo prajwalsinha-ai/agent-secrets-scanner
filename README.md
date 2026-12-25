@@ -100,6 +100,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-090 | high | Cartesia API key (sk_car_ form, admin sk_car_admin_ included; generates voice audio billed to the account) |
 | S-091 | high | Deepgram API key (no prefix, exactly 40 lowercase hex characters, only flagged near the word deepgram; runs speech services billed to the project) |
 | S-092 | high | RunPod API key (rpa_ prefix plus 20 or more letters/digits; scoped keys can create pods and call serverless endpoints billed to the account) |
+| S-093 | high | Mistral AI API key (no prefix, exactly 32 letters/digits, only flagged near the word mistral; runs models billed to the workspace) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -138,7 +139,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-093`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-094`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
