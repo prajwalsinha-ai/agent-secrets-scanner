@@ -97,6 +97,7 @@ RULES = [
     ("S-088", "high", r"\bpat-[a-z]{2}[0-9]-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(?![A-Za-z0-9-])"),
     ("S-089", "high", r"\bASIA[0-9A-Z]{16}(?![0-9A-Z])"),
     ("S-090", "high", r"\bsk_car_[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])"),
+    ("S-091", "high", r"(?i)(?:deepgram.{0,80}\b[a-f0-9]{40}\b|\b[a-f0-9]{40}\b.{0,80}deepgram)"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
