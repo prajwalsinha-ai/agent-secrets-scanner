@@ -1317,6 +1317,26 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-090", {f["rule"] for f in scan_text("CARTESIA_API_KEY=your_key_here")})
         self.assertNotIn("S-090", {f["rule"] for f in scan_text("keys start with sk_" + "car_")})
 
+    def test_deepgram_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Deepgram keys have no prefix: exactly 40 lowercase hex
+        # characters, sent as an Authorization Token header. A
+        # holder can run speech services billed to the project.
+        # The word deepgram must sit nearby, because a bare
+        # 40-character hex string is usually a git commit hash.
+        body = "a1b2c3d4" + "e5f60718" + "293a4b5c" + "6d7e8f90" + "a1b2c3d4"
+        self.assertEqual(len(body), 40)
+        self.assertIn("S-091", {f["rule"] for f in scan_text("DEEPGRAM_API_KEY=" + body)})
+        self.assertIn("S-091", {f["rule"] for f in scan_text(body + "  # deepgram project key")})
+        # Bare hash, short or long body, non-hex body, placeholder
+        # and a bare mention must not trigger it.
+        self.assertNotIn("S-091", {f["rule"] for f in scan_text("commit " + body)})
+        self.assertNotIn("S-091", {f["rule"] for f in scan_text("DEEPGRAM_API_KEY=" + body[:39])})
+        self.assertNotIn("S-091", {f["rule"] for f in scan_text("DEEPGRAM_API_KEY=" + body + "e")})
+        self.assertNotIn("S-091", {f["rule"] for f in scan_text("DEEPGRAM_API_KEY=" + "g" + body[1:])})
+        self.assertNotIn("S-091", {f["rule"] for f in scan_text("DEEPGRAM_API_KEY=<redacted>")})
+        self.assertNotIn("S-091", {f["rule"] for f in scan_text("set your deepgram key in the console")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
