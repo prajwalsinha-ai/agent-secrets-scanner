@@ -1300,6 +1300,23 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-089", {f["rule"] for f in scan_text("AI" + "DA" + token[4:])})
         self.assertNotIn("S-089", {f["rule"] for f in scan_text("temporary keys start with AS" + "IA")})
 
+    def test_cartesia_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Cartesia server-side keys start with sk_car_ plus a run of
+        # 20 or more letters, digits, underscores and dashes; the
+        # admin form sk_car_admin_ matches the same rule. A holder
+        # can generate voice audio billed to the account.
+        body = "Ab3dEf6h" + "Ij9kLm2n" + "Op4qRs7t"
+        for prefix in ("sk_" + "car_", "sk_" + "car_admin_"):
+            token = prefix + body
+            self.assertIn("S-090", {f["rule"] for f in scan_text("key = " + token)})
+        # Short body, wrong prefix, a placeholder and a bare mention
+        # of the prefix must not trigger it.
+        self.assertNotIn("S-090", {f["rule"] for f in scan_text("sk_" + "car_" + body[:19])})
+        self.assertNotIn("S-090", {f["rule"] for f in scan_text("sk_" + "cat_" + body)})
+        self.assertNotIn("S-090", {f["rule"] for f in scan_text("CARTESIA_API_KEY=your_key_here")})
+        self.assertNotIn("S-090", {f["rule"] for f in scan_text("keys start with sk_" + "car_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
