@@ -1433,6 +1433,28 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-096", {f["rule"] for f in scan_text("SONAR_TOKEN=your-sonar-token-here")})
         self.assertNotIn("S-096", {f["rule"] for f in scan_text("user tokens start with sq" + "u_")})
 
+    def test_jwt_bearer_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # A JSON Web Token is three base64url segments joined by
+        # dots. The header and payload are JSON objects, so both
+        # normally start with eyJ, and a real signature is well
+        # over 10 characters. Whoever holds it can act as its
+        # subject until it expires, so it is a bearer credential.
+        header = "eyJ" + "a1b2c3d4e5f6"
+        payload = "eyJ" + "g7h8i9j0k1l2"
+        signature = "m3n4o5p6q7r8s9t0"
+        token = ".".join([header, payload, signature])
+        self.assertIn("S-097", {f["rule"] for f in scan_text("Authorization: Bearer " + token)})
+        self.assertIn("S-097", {f["rule"] for f in scan_text(token)})
+        # A short signature, a payload that is not a JSON object,
+        # a two-segment value, a placeholder and a bare mention
+        # must not trigger it.
+        self.assertNotIn("S-097", {f["rule"] for f in scan_text(".".join([header, payload, "short"]))})
+        self.assertNotIn("S-097", {f["rule"] for f in scan_text(".".join([header, "plainpayload123", signature]))})
+        self.assertNotIn("S-097", {f["rule"] for f in scan_text(header + "." + payload)})
+        self.assertNotIn("S-097", {f["rule"] for f in scan_text("Authorization: Bearer <your-token>")})
+        self.assertNotIn("S-097", {f["rule"] for f in scan_text("JWT segments start with eyJ")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
