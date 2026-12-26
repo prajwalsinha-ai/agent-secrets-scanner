@@ -1394,6 +1394,25 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-094", {f["rule"] for f in scan_text("TRIGGER_SECRET_KEY=your-trigger-key-here")})
         self.assertNotIn("S-094", {f["rule"] for f in scan_text("keys start with tr_" + "prod_")})
 
+    def test_deepl_authentication_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # DeepL authentication keys are UUID-shaped. Free keys end
+        # in :fx, which is distinctive enough to flag on its own;
+        # Pro keys have no suffix, so they are only flagged near
+        # the word deepl, because a bare UUID is usually an id.
+        # Either form spends the account's translation quota.
+        body = "-".join(["a1b2c3d4", "e5f6", "4789", "8abc", "def012345678"])
+        self.assertIn("S-095", {f["rule"] for f in scan_text(body + ":fx")})
+        self.assertIn("S-095", {f["rule"] for f in scan_text("DEEPL_API_KEY=" + body)})
+        self.assertIn("S-095", {f["rule"] for f in scan_text(body + "  # deepl pro key")})
+        # A bare UUID, a wrong suffix, a short body, a placeholder
+        # and a bare mention must not trigger it.
+        self.assertNotIn("S-095", {f["rule"] for f in scan_text("request id " + body)})
+        self.assertNotIn("S-095", {f["rule"] for f in scan_text(body + ":zz")})
+        self.assertNotIn("S-095", {f["rule"] for f in scan_text("DEEPL_API_KEY=" + body[:-1])})
+        self.assertNotIn("S-095", {f["rule"] for f in scan_text("DEEPL_API_KEY=your-deepl-key-here")})
+        self.assertNotIn("S-095", {f["rule"] for f in scan_text("free keys end in :fx")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
