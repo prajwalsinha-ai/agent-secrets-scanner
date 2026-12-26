@@ -1413,6 +1413,26 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-095", {f["rule"] for f in scan_text("DEEPL_API_KEY=your-deepl-key-here")})
         self.assertNotIn("S-095", {f["rule"] for f in scan_text("free keys end in :fx")})
 
+    def test_sonarqube_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # SonarQube tokens carry a prefix for their type: squ_ for a
+        # user token, which acts as its owner, sqp_ for a project
+        # analysis token and sqa_ for a global analysis token, each
+        # followed by a 40-character body.
+        body = "a1b2c3d4" + "e5f60718" + "293a4b5c" + "6d7e8f90" + "a1b2c3d4"
+        self.assertEqual(len(body), 40)
+        self.assertIn("S-096", {f["rule"] for f in scan_text("SONAR_TOKEN=" + "sq" + "u_" + body)})
+        self.assertIn("S-096", {f["rule"] for f in scan_text("sq" + "p_" + body)})
+        self.assertIn("S-096", {f["rule"] for f in scan_text("sq" + "a_" + body)})
+        # Badge tokens, a short or long body, an older prefix-less
+        # token, a placeholder and a bare mention must not trigger it.
+        self.assertNotIn("S-096", {f["rule"] for f in scan_text("sq" + "b_" + body)})
+        self.assertNotIn("S-096", {f["rule"] for f in scan_text("sq" + "u_" + body[:39])})
+        self.assertNotIn("S-096", {f["rule"] for f in scan_text("sq" + "u_" + body + "a")})
+        self.assertNotIn("S-096", {f["rule"] for f in scan_text("value " + body)})
+        self.assertNotIn("S-096", {f["rule"] for f in scan_text("SONAR_TOKEN=your-sonar-token-here")})
+        self.assertNotIn("S-096", {f["rule"] for f in scan_text("user tokens start with sq" + "u_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
