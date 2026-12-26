@@ -1370,6 +1370,30 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-093", {f["rule"] for f in scan_text("MISTRAL_API_KEY=your-key-here")})
         self.assertNotIn("S-093", {f["rule"] for f in scan_text("set your mistral key in the console")})
 
+    def test_trigger_dev_key(self):
+        # Keys built dynamically so no fake key sits in the repo.
+        # Trigger.dev environment keys are tr_dev_, tr_stg_ or
+        # tr_prod_, optionally with sk_, then 20, 24 or 30 letters
+        # and digits; a leaked one can trigger tasks and read runs
+        # and environment variables. Personal access tokens are
+        # tr_pat_ plus 40 or 42 letters and digits.
+        body = "Ab3dEf6h" + "Ij9kLm2n" + "Op4qRs7t" + "Uv8wXy"
+        self.assertEqual(len(body), 30)
+        env_key = "tr_" + "prod_" + body
+        self.assertIn("S-094", {f["rule"] for f in scan_text("TRIGGER_SECRET_KEY=" + env_key)})
+        self.assertIn("S-094", {f["rule"] for f in scan_text("tr_" + "dev_sk_" + body[:24])})
+        self.assertIn("S-094", {f["rule"] for f in scan_text("tr_" + "stg_" + body[:20])})
+        self.assertIn("S-094", {f["rule"] for f in scan_text("tr_" + "pat_" + body + body[:12])})
+        self.assertIn("S-094", {f["rule"] for f in scan_text("tr_" + "pat_" + body + body[:10])})
+        # Preview and build tokens, short or in-between bodies, a
+        # placeholder and a bare mention must not trigger it.
+        self.assertNotIn("S-094", {f["rule"] for f in scan_text("tr_" + "preview_" + body)})
+        self.assertNotIn("S-094", {f["rule"] for f in scan_text("tr_" + "oat_" + body)})
+        self.assertNotIn("S-094", {f["rule"] for f in scan_text("tr_" + "prod_" + body[:19])})
+        self.assertNotIn("S-094", {f["rule"] for f in scan_text("tr_" + "prod_" + body[:25])})
+        self.assertNotIn("S-094", {f["rule"] for f in scan_text("TRIGGER_SECRET_KEY=your-trigger-key-here")})
+        self.assertNotIn("S-094", {f["rule"] for f in scan_text("keys start with tr_" + "prod_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
