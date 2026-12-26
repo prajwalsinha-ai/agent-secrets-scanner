@@ -103,6 +103,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-093 | high | Mistral AI API key (no prefix, exactly 32 letters/digits, only flagged near the word mistral; runs models billed to the workspace) |
 | S-094 | high | Trigger.dev key (tr_dev_/tr_stg_/tr_prod_ environment keys, optional sk_, 20/24/30 letters/digits, and tr_pat_ personal access tokens; can trigger tasks and read runs and environment variables) |
 | S-095 | high | DeepL authentication key (UUID form; free keys end in :fx and are flagged on their own, Pro keys only near the word deepl; spends the account translation quota) |
+| S-096 | high | SonarQube token (squ_ user token acting as its owner, sqp_ project analysis or sqa_ global analysis token, each with a 40-character body; sqb_ badge tokens are not flagged) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -141,7 +142,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-096`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-097`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
