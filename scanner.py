@@ -100,6 +100,7 @@ RULES = [
     ("S-091", "high", r"(?i)(?:deepgram.{0,80}\b[a-f0-9]{40}\b|\b[a-f0-9]{40}\b.{0,80}deepgram)"),
     ("S-092", "high", r"\brpa_[A-Za-z0-9]{20,}(?![A-Za-z0-9])"),
     ("S-093", "high", r"(?i)(?:mistral.{0,80}\b[A-Za-z0-9]{32}\b|\b[A-Za-z0-9]{32}\b.{0,80}mistral)"),
+    ("S-094", "high", r"\btr_(?:(?:dev|stg|prod)_(?:sk_)?(?:[A-Za-z0-9]{30}|[A-Za-z0-9]{24}|[A-Za-z0-9]{20})|pat_(?:[A-Za-z0-9]{42}|[A-Za-z0-9]{40}))(?![A-Za-z0-9])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
