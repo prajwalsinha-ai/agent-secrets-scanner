@@ -105,6 +105,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-095 | high | DeepL authentication key (UUID form; free keys end in :fx and are flagged on their own, Pro keys only near the word deepl; spends the account translation quota) |
 | S-096 | high | SonarQube token (squ_ user token acting as its owner, sqp_ project analysis or sqa_ global analysis token, each with a 40-character body; sqb_ badge tokens are not flagged) |
 | S-097 | high | JSON Web Token (eyJ header and payload segments with a signature of 10 or more characters; a bearer credential that acts as its subject until it expires) |
+| S-098 | high | Braintrust service token (bt-st- prefix plus 20 or more URL-safe characters; works anywhere a Braintrust API key is accepted, with the service account permission groups) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -143,7 +144,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-098`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-099`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
