@@ -1455,6 +1455,23 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-097", {f["rule"] for f in scan_text("Authorization: Bearer <your-token>")})
         self.assertNotIn("S-097", {f["rule"] for f in scan_text("JWT segments start with eyJ")})
 
+    def test_braintrust_service_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # Braintrust service tokens start with bt-st- and work
+        # anywhere an API key is accepted, but they belong to a
+        # service account and carry its permission groups, so a
+        # leaked one is a CI and backend credential, not a user one.
+        body = "a1b2c3d4" + "e5f60718" + "293a4b5c" + "6d7e8f90"
+        self.assertEqual(len(body), 32)
+        token = "bt" + "-st-" + body
+        self.assertIn("S-098", {f["rule"] for f in scan_text("BRAINTRUST_API_KEY=" + token)})
+        self.assertIn("S-098", {f["rule"] for f in scan_text(token)})
+        # A short body, a placeholder and a bare mention of the
+        # prefix must not trigger it.
+        self.assertNotIn("S-098", {f["rule"] for f in scan_text("bt" + "-st-" + body[:19])})
+        self.assertNotIn("S-098", {f["rule"] for f in scan_text("BRAINTRUST_API_KEY=<your-token>")})
+        self.assertNotIn("S-098", {f["rule"] for f in scan_text("service tokens start with bt" + "-st-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
