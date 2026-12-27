@@ -1512,6 +1512,30 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-100", {f["rule"] for f in scan_text("CLICKUP_TOKEN=your-token-here")})
         self.assertNotIn("S-100", {f["rule"] for f in scan_text("personal tokens start with pk_")})
 
+    def test_database_connection_string_password(self):
+        # URL built dynamically so no fake connection string sits in
+        # the repo. A database URI carries the password in plain
+        # text, so anyone who finds it can connect as that user.
+        password = "a1b2c3d4" + "e5f60718"
+        self.assertEqual(len(password), 16)
+        url = "postgres" + "://" + "appuser" + ":" + password + "@" + "db.example.com:5432/app"
+        self.assertIn("S-101", {f["rule"] for f in scan_text("DATABASE_URL=" + url)})
+        mongo = "mongodb+srv" + "://" + "appuser" + ":" + password + "@" + "cluster.example.net/app"
+        self.assertIn("S-101", {f["rule"] for f in scan_text(mongo)})
+        # Redis URLs often have no username, just a password.
+        redis = "redis" + "://" + ":" + password + "@" + "cache.example.com:6379/0"
+        self.assertIn("S-101", {f["rule"] for f in scan_text(redis)})
+        # A placeholder, an environment variable, no password, a
+        # short password and a non-database scheme must not trigger it.
+        for clean in (
+            "postgres" + "://" + "appuser" + ":" + "password" + "@" + "db.example.com/app",
+            "postgres" + "://" + "appuser" + ":" + "${DB_PASSWORD}" + "@" + "db.example.com/app",
+            "postgres" + "://" + "appuser" + "@" + "db.example.com/app",
+            "postgres" + "://" + "appuser" + ":" + "short" + "@" + "db.example.com/app",
+            "https" + "://" + "appuser" + ":" + password + "@" + "example.com/app",
+        ):
+            self.assertNotIn("S-101", {f["rule"] for f in scan_text(clean)})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
