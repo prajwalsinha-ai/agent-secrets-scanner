@@ -1492,6 +1492,26 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-099", {f["rule"] for f in scan_text("CLAUDE_CODE_OAUTH_TOKEN=<your-token>")})
         self.assertNotIn("S-099", {f["rule"] for f in scan_text("OAuth tokens start with sk-ant-" + "oat01-")})
 
+
+    def test_clickup_personal_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # ClickUp personal tokens are pk_ plus 8 digits, an underscore
+        # and 32 uppercase letters or digits, and act as their owner
+        # across their workspaces.
+        body = "A1B2C3D4" + "E5F60718" + "293A4B5C" + "6D7E8F90"
+        self.assertEqual(len(body), 32)
+        token = "pk_" + "12345678" + "_" + body
+        self.assertIn("S-100", {f["rule"] for f in scan_text("CLICKUP_TOKEN=" + token)})
+        self.assertIn("S-100", {f["rule"] for f in scan_text(token)})
+        # A short body, a lowercase body, a Stripe publishable key, a
+        # placeholder and a bare mention of the prefix must not
+        # trigger it.
+        self.assertNotIn("S-100", {f["rule"] for f in scan_text("pk_" + "12345678" + "_" + body[:31])})
+        self.assertNotIn("S-100", {f["rule"] for f in scan_text("pk_" + "12345678" + "_" + body.lower())})
+        self.assertNotIn("S-100", {f["rule"] for f in scan_text("pk_" + "live_" + body)})
+        self.assertNotIn("S-100", {f["rule"] for f in scan_text("CLICKUP_TOKEN=your-token-here")})
+        self.assertNotIn("S-100", {f["rule"] for f in scan_text("personal tokens start with pk_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
