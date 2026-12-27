@@ -1472,6 +1472,26 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-098", {f["rule"] for f in scan_text("BRAINTRUST_API_KEY=<your-token>")})
         self.assertNotIn("S-098", {f["rule"] for f in scan_text("service tokens start with bt" + "-st-")})
 
+    def test_anthropic_oauth_token(self):
+        # Tokens built dynamically so no fake token sits in the repo.
+        # Anthropic OAuth tokens from claude setup-token start with
+        # sk-ant-oat01- (access) or sk-ant-ort01- (refresh). The
+        # refresh token can mint new access tokens, so either one
+        # leaking is a real exposure. Body length is not documented,
+        # so the rule requires 40 or more URL-safe characters.
+        body = "a1b2c3d4" + "e5f60718" + "293a4b5c" + "6d7e8f90" + "a1b2c3d4" + "e5f60718"
+        self.assertEqual(len(body), 48)
+        access = "sk-ant-" + "oat01-" + body
+        refresh = "sk-ant-" + "ort01-" + body
+        self.assertIn("S-099", {f["rule"] for f in scan_text("CLAUDE_CODE_OAUTH_TOKEN=" + access)})
+        self.assertIn("S-099", {f["rule"] for f in scan_text(refresh)})
+        # A short body, an api03 key, a placeholder and a bare
+        # mention of the prefix must not trigger it.
+        self.assertNotIn("S-099", {f["rule"] for f in scan_text("sk-ant-" + "oat01-" + body[:39])})
+        self.assertNotIn("S-099", {f["rule"] for f in scan_text("sk-ant-" + "api03-" + body)})
+        self.assertNotIn("S-099", {f["rule"] for f in scan_text("CLAUDE_CODE_OAUTH_TOKEN=<your-token>")})
+        self.assertNotIn("S-099", {f["rule"] for f in scan_text("OAuth tokens start with sk-ant-" + "oat01-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
