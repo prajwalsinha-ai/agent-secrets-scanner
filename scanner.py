@@ -105,6 +105,7 @@ RULES = [
     ("S-096", "high", r"\bsq[upa]_[A-Za-z0-9=_-]{40}(?![A-Za-z0-9=_-])"),
     ("S-097", "high", r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}(?![A-Za-z0-9_-])"),
     ("S-098", "high", r"\bbt-st-[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])"),
+    ("S-099", "high", r"\bsk-ant-(?:oat01|ort01)-[A-Za-z0-9_-]{40,}(?![A-Za-z0-9_-])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
