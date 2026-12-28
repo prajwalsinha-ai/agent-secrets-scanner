@@ -109,6 +109,7 @@ RULES = [
     ("S-100", "high", r"\bpk_[0-9]{8}_[A-Z0-9]{32}(?![A-Z0-9])"),
     ("S-101", "high", r"(?i)\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|rediss|amqp)://[^\s:/@'\"]*:(?!(?:password|changeme|example|placeholder|your[-_]?password|xxx+|\$\{[^}]+\}|<[^>]+>)(?:@|['\"\s]|$))[^\s/@'\"]{8,}@[^\s/'\"]+"),
     ("S-102", "high", r"\bnvapi-[A-Za-z0-9_-]{32,}(?![A-Za-z0-9_-])"),
+    ("S-103", "high", r"\bBSA[A-Za-z0-9_-]{27}(?![A-Za-z0-9_-])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
