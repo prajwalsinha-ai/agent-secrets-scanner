@@ -1570,6 +1570,25 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-103", {f["rule"] for f in scan_text("BRAVE_API_KEY=your-key-here")})
         self.assertNotIn("S-103", {f["rule"] for f in scan_text("keys start with " + "B" + "SA")})
 
+    def test_huggingface_org_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # Hugging Face organisation tokens start with api_org_
+        # followed by exactly 34 letters and act for the whole
+        # organisation on the Hub. Personal hf_ tokens are S-023.
+        body = "aBcDeFgH" + "iJkLmNoP" + "qRsTuVwX" + "yZaBcDeF" + "gH"
+        self.assertEqual(len(body), 34)
+        token = "api" + "_org_" + body
+        self.assertIn("S-104", {f["rule"] for f in scan_text("HF_TOKEN=" + token)})
+        self.assertIn("S-104", {f["rule"] for f in scan_text(token)})
+        # A short body, a long body, a digit in the body, the old
+        # bare api_ form and a bare mention of the prefix must not
+        # trigger it.
+        self.assertNotIn("S-104", {f["rule"] for f in scan_text("api" + "_org_" + body[:33])})
+        self.assertNotIn("S-104", {f["rule"] for f in scan_text("api" + "_org_" + body + "x")})
+        self.assertNotIn("S-104", {f["rule"] for f in scan_text("api" + "_org_" + body[:33] + "1")})
+        self.assertNotIn("S-104", {f["rule"] for f in scan_text("api_" + body)})
+        self.assertNotIn("S-104", {f["rule"] for f in scan_text("tokens start with api_org_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
