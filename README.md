@@ -111,6 +111,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-101 | high | Database connection string with an embedded password (postgres, postgresql, mysql, mongodb, mongodb+srv, redis, rediss or amqp URI with a password of 8 or more characters before the host; placeholder passwords and environment-variable interpolation are not flagged) |
 | S-102 | high | NVIDIA API key (nvapi- prefix from build.nvidia.com, 32 or more URL-safe characters; authorises calls to NVIDIA-hosted NIM models billed to the account, NGC personal keys are a different credential) |
 | S-103 | high | Brave Search API key (BSA prefix plus exactly 27 letters, digits, underscores or hyphens; sent in the X-Subscription-Token header and spends the account search quota) |
+| S-104 | high | Hugging Face organisation token (api_org_ prefix plus exactly 34 letters; acts for the whole organisation on the Hub, unlike a personal hf_ token) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -149,7 +150,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-104`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-105`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
