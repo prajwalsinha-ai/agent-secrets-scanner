@@ -1536,6 +1536,21 @@ class TestSecretsScanner(unittest.TestCase):
         ):
             self.assertNotIn("S-101", {f["rule"] for f in scan_text(clean)})
 
+    def test_nvidia_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # NVIDIA keys from build.nvidia.com start with nvapi- and
+        # authorise calls to NVIDIA-hosted NIM models.
+        body = "a1B2c3D4" + "e5F6g7H8" + "i9J0k1L2" + "m3N4o5P6" + "q7R8s9T0"
+        self.assertEqual(len(body), 40)
+        key = "nvapi" + "-" + body
+        self.assertIn("S-102", {f["rule"] for f in scan_text("NVIDIA_API_KEY=" + key)})
+        self.assertIn("S-102", {f["rule"] for f in scan_text(key)})
+        # A short body, a placeholder and a bare mention of the
+        # prefix must not trigger it.
+        self.assertNotIn("S-102", {f["rule"] for f in scan_text("nvapi" + "-" + body[:31])})
+        self.assertNotIn("S-102", {f["rule"] for f in scan_text("NVIDIA_API_KEY=<your-key>")})
+        self.assertNotIn("S-102", {f["rule"] for f in scan_text("keys start with nvapi-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
