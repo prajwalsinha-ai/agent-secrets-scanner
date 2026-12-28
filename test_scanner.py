@@ -1551,6 +1551,25 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-102", {f["rule"] for f in scan_text("NVIDIA_API_KEY=<your-key>")})
         self.assertNotIn("S-102", {f["rule"] for f in scan_text("keys start with nvapi-")})
 
+    def test_brave_search_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Brave Search API keys start with BSA followed by exactly
+        # 27 letters, digits, underscores or hyphens, and are sent
+        # in the X-Subscription-Token header.
+        body = "a1B2c3D4" + "e5F6g7H8" + "i9J0k1L2" + "m3N"
+        self.assertEqual(len(body), 27)
+        key = "B" + "SA" + body
+        self.assertIn("S-103", {f["rule"] for f in scan_text("BRAVE_API_KEY=" + key)})
+        self.assertIn("S-103", {f["rule"] for f in scan_text(key)})
+        # A short body, a long body, a lowercase prefix, a
+        # placeholder and a bare mention of the prefix must not
+        # trigger it.
+        self.assertNotIn("S-103", {f["rule"] for f in scan_text("B" + "SA" + body[:26])})
+        self.assertNotIn("S-103", {f["rule"] for f in scan_text("B" + "SA" + body + "x")})
+        self.assertNotIn("S-103", {f["rule"] for f in scan_text("b" + "sa" + body)})
+        self.assertNotIn("S-103", {f["rule"] for f in scan_text("BRAVE_API_KEY=your-key-here")})
+        self.assertNotIn("S-103", {f["rule"] for f in scan_text("keys start with " + "B" + "SA")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
