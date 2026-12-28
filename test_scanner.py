@@ -1589,6 +1589,25 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-104", {f["rule"] for f in scan_text("api_" + body)})
         self.assertNotIn("S-104", {f["rule"] for f in scan_text("tokens start with api_org_")})
 
+
+    def test_pgp_private_key_block(self):
+        # Header built dynamically so no key header sits in the repo.
+        # S-004 covers RSA, EC and OpenSSH headers, but a PGP private
+        # key block (release and package signing) and a DSA header
+        # slip past it. A leaked PGP key allows signature forgery.
+        dashes = "-" * 5
+        pgp = dashes + "BEGIN PGP PRIVATE KEY BLOCK" + dashes
+        dsa = dashes + "BEGIN DSA PRIVATE KEY" + dashes
+        self.assertIn("S-105", {f["rule"] for f in scan_text(pgp)})
+        self.assertIn("S-105", {f["rule"] for f in scan_text(dsa)})
+        # Public keys, signed messages and short dashes are not
+        # private keys and must not trigger it.
+        public = dashes + "BEGIN PGP PUBLIC KEY BLOCK" + dashes
+        message = dashes + "BEGIN PGP MESSAGE" + dashes
+        self.assertNotIn("S-105", {f["rule"] for f in scan_text(public)})
+        self.assertNotIn("S-105", {f["rule"] for f in scan_text(message)})
+        self.assertNotIn("S-105", {f["rule"] for f in scan_text("--BEGIN PGP PRIVATE KEY BLOCK--")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
