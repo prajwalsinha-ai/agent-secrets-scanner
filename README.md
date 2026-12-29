@@ -116,6 +116,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-106 | high | Apify API token (apify_api_ prefix plus 20 or more letters/digits; sent as a Bearer token or APIFY_TOKEN and can run Actors billed to the account, full access unless the token was limited when created) |
 | S-107 | high | E2B API key (e2b_ prefix plus 20 or more letters/digits; starts code sandboxes for agents billed to the account, so a leaked key lets anyone run code at the owner's expense) |
 | S-108 | high | Browserbase API key (bb_live_ prefix plus 20 or more URL-safe characters; sent in the X-BB-API-Key header to start cloud browser sessions for agents billed to the project) |
+| S-109 | high | Composio API key (ak_ project key or oak_ organisation key plus exactly 20 URL-safe characters, or uak_ user key plus exactly 43; a project key has full access to one project and its connected accounts, so an agent holding one can act in connected apps) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -154,7 +155,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-109`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-110`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
