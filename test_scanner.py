@@ -1627,6 +1627,26 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-106", {f["rule"] for f in scan_text("apify_api_token=changeme")})
         self.assertNotIn("S-106", {f["rule"] for f in scan_text("tokens start with apify_api_")})
 
+    def test_e2b_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # E2B API keys start with e2b_ followed by an alphanumeric
+        # body. Agents use them to start code sandboxes billed to
+        # the account, so a leaked key lets anyone run code at
+        # the owner's expense.
+        body = "aB3dE6gH" * 5
+        self.assertEqual(len(body), 40)
+        key = "e2b" + "_" + body
+        self.assertIn("S-107", {f["rule"] for f in scan_text("E2B_API_KEY=" + key)})
+        self.assertIn("S-107", {f["rule"] for f in scan_text(key)})
+        # A short body, an uppercase prefix, a placeholder, the
+        # variable name on its own and a bare mention of the
+        # prefix must not trigger it.
+        self.assertNotIn("S-107", {f["rule"] for f in scan_text("e2b" + "_" + body[:19])})
+        self.assertNotIn("S-107", {f["rule"] for f in scan_text("E2B_" + body)})
+        self.assertNotIn("S-107", {f["rule"] for f in scan_text("E2B_API_KEY=your-key-here")})
+        self.assertNotIn("S-107", {f["rule"] for f in scan_text("e2b_api_key=placeholder")})
+        self.assertNotIn("S-107", {f["rule"] for f in scan_text("keys start with e2b_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
