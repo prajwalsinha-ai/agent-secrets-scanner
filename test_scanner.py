@@ -1647,6 +1647,27 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-107", {f["rule"] for f in scan_text("e2b_api_key=placeholder")})
         self.assertNotIn("S-107", {f["rule"] for f in scan_text("keys start with e2b_")})
 
+    def test_browserbase_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Browserbase API keys start with bb_live_ followed by a
+        # URL-safe body. Agents send them in the X-BB-API-Key
+        # header to start cloud browser sessions billed to the
+        # project, so a leaked key lets anyone browse at the
+        # owner's expense.
+        body = "aB3dE6gH" * 4
+        self.assertEqual(len(body), 32)
+        key = "bb" + "_live_" + body
+        self.assertIn("S-108", {f["rule"] for f in scan_text("BROWSERBASE_API_KEY=" + key)})
+        self.assertIn("S-108", {f["rule"] for f in scan_text(key)})
+        # A short body, an uppercase prefix, a placeholder, the
+        # variable name on its own and a bare mention of the
+        # prefix must not trigger it.
+        self.assertNotIn("S-108", {f["rule"] for f in scan_text("bb" + "_live_" + body[:19])})
+        self.assertNotIn("S-108", {f["rule"] for f in scan_text("BB_LIVE_" + body)})
+        self.assertNotIn("S-108", {f["rule"] for f in scan_text("BROWSERBASE_API_KEY=your-key-here")})
+        self.assertNotIn("S-108", {f["rule"] for f in scan_text("browserbase_api_key=placeholder")})
+        self.assertNotIn("S-108", {f["rule"] for f in scan_text("keys start with bb_live_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
