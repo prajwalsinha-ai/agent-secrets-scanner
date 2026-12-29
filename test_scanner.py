@@ -1608,6 +1608,25 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-105", {f["rule"] for f in scan_text(message)})
         self.assertNotIn("S-105", {f["rule"] for f in scan_text("--BEGIN PGP PRIVATE KEY BLOCK--")})
 
+    def test_apify_api_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # Apify personal API tokens start with apify_api_ followed
+        # by an alphanumeric body. They are sent as a Bearer token
+        # or APIFY_TOKEN and can run Actors billed to the account.
+        body = "aB3dE6gH" * 4
+        self.assertEqual(len(body), 32)
+        token = "apify" + "_api_" + body
+        self.assertIn("S-106", {f["rule"] for f in scan_text("APIFY_TOKEN=" + token)})
+        self.assertIn("S-106", {f["rule"] for f in scan_text(token)})
+        # A short body, an uppercase prefix, a placeholder, the
+        # variable name on its own and a bare mention of the
+        # prefix must not trigger it.
+        self.assertNotIn("S-106", {f["rule"] for f in scan_text("apify" + "_api_" + body[:19])})
+        self.assertNotIn("S-106", {f["rule"] for f in scan_text("APIFY_API_" + body)})
+        self.assertNotIn("S-106", {f["rule"] for f in scan_text("APIFY_TOKEN=your-token-here")})
+        self.assertNotIn("S-106", {f["rule"] for f in scan_text("apify_api_token=changeme")})
+        self.assertNotIn("S-106", {f["rule"] for f in scan_text("tokens start with apify_api_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
