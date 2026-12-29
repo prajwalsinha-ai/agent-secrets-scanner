@@ -114,6 +114,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-104 | high | Hugging Face organisation token (api_org_ prefix plus exactly 34 letters; acts for the whole organisation on the Hub, unlike a personal hf_ token) |
 | S-105 | high | PGP private key block or DSA private key header (release and package signing keys; S-004 covers RSA, EC and OpenSSH headers only, and a leaked PGP key allows signature forgery) |
 | S-106 | high | Apify API token (apify_api_ prefix plus 20 or more letters/digits; sent as a Bearer token or APIFY_TOKEN and can run Actors billed to the account, full access unless the token was limited when created) |
+| S-107 | high | E2B API key (e2b_ prefix plus 20 or more letters/digits; starts code sandboxes for agents billed to the account, so a leaked key lets anyone run code at the owner's expense) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -152,7 +153,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-107`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-108`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
