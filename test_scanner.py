@@ -1668,6 +1668,32 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-108", {f["rule"] for f in scan_text("browserbase_api_key=placeholder")})
         self.assertNotIn("S-108", {f["rule"] for f in scan_text("keys start with bb_live_")})
 
+    def test_composio_api_key(self):
+        # Keys built dynamically so no fake key sits in the repo.
+        # Composio issues project keys (ak_ plus 20 URL-safe
+        # characters), organisation keys (oak_ plus 20) and user
+        # keys (uak_ plus 43). A project key has full access to
+        # one project and its connected accounts, an organisation
+        # key reaches every project, and a user key acts as that
+        # member, so agents holding one can act in connected apps.
+        body20 = "aB3dE6gH" * 2 + "aB3d"
+        body43 = "aB3dE6gH" * 5 + "aB3"
+        self.assertEqual(len(body20), 20)
+        self.assertEqual(len(body43), 43)
+        for prefix, body in (("ak", body20), ("oak", body20), ("uak", body43)):
+            key = prefix + "_" + body
+            self.assertIn("S-109", {f["rule"] for f in scan_text("COMPOSIO_API_KEY=" + key)})
+            self.assertIn("S-109", {f["rule"] for f in scan_text(key)})
+        # A short body, a long body, an uppercase prefix, a
+        # placeholder and a bare mention of a prefix must not
+        # trigger it.
+        self.assertNotIn("S-109", {f["rule"] for f in scan_text("ak" + "_" + body20[:19])})
+        self.assertNotIn("S-109", {f["rule"] for f in scan_text("ak" + "_" + body20 + "x")})
+        self.assertNotIn("S-109", {f["rule"] for f in scan_text("uak" + "_" + body43[:42])})
+        self.assertNotIn("S-109", {f["rule"] for f in scan_text("AK_" + body20)})
+        self.assertNotIn("S-109", {f["rule"] for f in scan_text("COMPOSIO_API_KEY=ak_your_key_here")})
+        self.assertNotIn("S-109", {f["rule"] for f in scan_text("keys start with ak_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
