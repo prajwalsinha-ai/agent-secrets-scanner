@@ -114,6 +114,7 @@ RULES = [
     ("S-105", "high", r"-{5}BEGIN (?:PGP PRIVATE KEY BLOCK|DSA PRIVATE KEY)-{5}"),
     ("S-106", "high", r"\bapify_api_[A-Za-z0-9]{20,}(?![A-Za-z0-9])"),
     ("S-107", "high", r"\be2b_[A-Za-z0-9]{20,}(?![A-Za-z0-9])"),
+    ("S-108", "high", r"\bbb_live_[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
