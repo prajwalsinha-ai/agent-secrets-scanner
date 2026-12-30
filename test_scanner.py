@@ -1717,6 +1717,29 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-110", {f["rule"] for f in scan_text("DAYTONA_API_KEY=dtn_your_key_here")})
         self.assertNotIn("S-110", {f["rule"] for f in scan_text("keys start with dtn_")})
 
+    def test_modal_token_secret(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Modal issues a token id (ak- prefix) and a token secret
+        # (as- prefix) as a pair, kept in MODAL_TOKEN_ID and
+        # MODAL_TOKEN_SECRET or in .modal.toml. The secret is shown
+        # once and, with the id, can run serverless functions and
+        # sandboxes billed to the workspace. Body length is
+        # undocumented, so the rule requires 20 or more
+        # alphanumeric characters. The ak- token id on its own is
+        # not secret and must not trigger it.
+        body = "aB3dE6gH" * 4
+        key = "as" + "-" + body
+        self.assertIn("S-111", {f["rule"] for f in scan_text("MODAL_TOKEN_SECRET=" + key)})
+        self.assertIn("S-111", {f["rule"] for f in scan_text(key)})
+        # A short body, an uppercase prefix, the token id, a
+        # placeholder value and a bare mention of the prefix must
+        # not trigger it.
+        self.assertNotIn("S-111", {f["rule"] for f in scan_text("as" + "-" + body[:19])})
+        self.assertNotIn("S-111", {f["rule"] for f in scan_text("AS-" + body)})
+        self.assertNotIn("S-111", {f["rule"] for f in scan_text("ak" + "-" + body)})
+        self.assertNotIn("S-111", {f["rule"] for f in scan_text("MODAL_TOKEN_SECRET=as-your-token-secret")})
+        self.assertNotIn("S-111", {f["rule"] for f in scan_text("secrets start with as-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
