@@ -1760,6 +1760,28 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-112", {f["rule"] for f in scan_text(key)})
         self.assertNotIn("S-112", {f["rule"] for f in scan_text("Account" + "Key=myAccountKey")})
 
+    def test_square_oauth_application_secret(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Square OAuth application secrets use the sq0csp- prefix
+        # plus exactly 43 URL-safe characters. With the application
+        # id, a leaked secret can refresh or revoke seller OAuth
+        # tokens and impersonate the application to Square.
+        # S-026 covers the sq0atp- access token only.
+        body = "aB3dE6gH" * 5 + "aB3"
+        assert len(body) == 43
+        key = "sq0" + "csp-" + body
+        self.assertIn("S-113", {f["rule"] for f in scan_text(key)})
+        self.assertIn("S-113", {f["rule"] for f in scan_text("SQUARE_APPLICATION_SECRET=" + key)})
+        # A short or long body, an uppercase prefix, the access
+        # token form, a placeholder and a bare mention of the
+        # prefix must not trigger it.
+        self.assertNotIn("S-113", {f["rule"] for f in scan_text("sq0" + "csp-" + body[:42])})
+        self.assertNotIn("S-113", {f["rule"] for f in scan_text(key + "x")})
+        self.assertNotIn("S-113", {f["rule"] for f in scan_text("SQ0CSP-" + body)})
+        self.assertNotIn("S-113", {f["rule"] for f in scan_text("sq0" + "atp-" + body[:22])})
+        self.assertNotIn("S-113", {f["rule"] for f in scan_text("SQUARE_APPLICATION_SECRET=your-secret-here")})
+        self.assertNotIn("S-113", {f["rule"] for f in scan_text("secrets start with sq0csp-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
