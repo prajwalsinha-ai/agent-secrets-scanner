@@ -116,6 +116,7 @@ RULES = [
     ("S-107", "high", r"\be2b_[A-Za-z0-9]{20,}(?![A-Za-z0-9])"),
     ("S-108", "high", r"\bbb_live_[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])"),
     ("S-109", "high", r"\b(?:(?:ak|oak)_[A-Za-z0-9_-]{20}|uak_[A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])"),
+    ("S-110", "high", r"\bdtn_[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
