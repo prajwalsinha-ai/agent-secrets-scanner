@@ -117,6 +117,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-107 | high | E2B API key (e2b_ prefix plus 20 or more letters/digits; starts code sandboxes for agents billed to the account, so a leaked key lets anyone run code at the owner's expense) |
 | S-108 | high | Browserbase API key (bb_live_ prefix plus 20 or more URL-safe characters; sent in the X-BB-API-Key header to start cloud browser sessions for agents billed to the project) |
 | S-109 | high | Composio API key (ak_ project key or oak_ organisation key plus exactly 20 URL-safe characters, or uak_ user key plus exactly 43; a project key has full access to one project and its connected accounts, so an agent holding one can act in connected apps) |
+| S-110 | high | Daytona API key (dtn_ prefix plus 20 or more URL-safe characters; scoped to one organisation with per-resource permissions such as write:sandboxes and delete:sandboxes, so a leaked key can create sandboxes and run commands in them billed to the organisation, while the dtns_ in-sandbox secret placeholder is not flagged) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
