@@ -1740,6 +1740,26 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-111", {f["rule"] for f in scan_text("MODAL_TOKEN_SECRET=as-your-token-secret")})
         self.assertNotIn("S-111", {f["rule"] for f in scan_text("secrets start with as-")})
 
+    def test_azure_account_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Azure storage and Cosmos DB account keys are 512-bit
+        # values written as 86 base64 characters plus == padding,
+        # carried in an AccountKey field of a connection string.
+        # The field name is required: a bare 88-character base64
+        # string could be any encoded data.
+        body = "aB3dE6gH" * 10 + "aB3dE6"
+        assert len(body) == 86
+        key = body + "=="
+        conn = "DefaultEndpointsProtocol=https;AccountName=demo;Account" + "Key=" + key
+        self.assertIn("S-112", {f["rule"] for f in scan_text(conn)})
+        self.assertIn("S-112", {f["rule"] for f in scan_text("SharedAccess" + "Key=" + key)})
+        # A short body, missing padding, the bare value with no
+        # field name and a placeholder must not trigger it.
+        self.assertNotIn("S-112", {f["rule"] for f in scan_text("Account" + "Key=" + body[:85] + "==")})
+        self.assertNotIn("S-112", {f["rule"] for f in scan_text("Account" + "Key=" + body)})
+        self.assertNotIn("S-112", {f["rule"] for f in scan_text(key)})
+        self.assertNotIn("S-112", {f["rule"] for f in scan_text("Account" + "Key=myAccountKey")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
