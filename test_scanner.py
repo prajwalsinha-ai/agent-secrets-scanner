@@ -1694,6 +1694,29 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-109", {f["rule"] for f in scan_text("COMPOSIO_API_KEY=ak_your_key_here")})
         self.assertNotIn("S-109", {f["rule"] for f in scan_text("keys start with ak_")})
 
+    def test_daytona_api_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # Daytona issues API keys with a dtn_ prefix, scoped to one
+        # organisation with per-resource permissions such as
+        # write:sandboxes and delete:sandboxes, sent as a bearer
+        # token to run agent sandboxes billed to the organisation.
+        # Body length is undocumented, so the rule requires 20 or
+        # more URL-safe characters. The dtns_ placeholder Daytona
+        # puts inside a sandbox in place of a stored secret is not
+        # a real key and must not trigger it.
+        body = "aB3dE6gH" * 4
+        key = "dtn" + "_" + body
+        self.assertIn("S-110", {f["rule"] for f in scan_text("DAYTONA_API_KEY=" + key)})
+        self.assertIn("S-110", {f["rule"] for f in scan_text(key)})
+        # A short body, an uppercase prefix, the in-sandbox secret
+        # placeholder, a placeholder value and a bare mention of
+        # the prefix must not trigger it.
+        self.assertNotIn("S-110", {f["rule"] for f in scan_text("dtn" + "_" + body[:19])})
+        self.assertNotIn("S-110", {f["rule"] for f in scan_text("DTN_" + body)})
+        self.assertNotIn("S-110", {f["rule"] for f in scan_text("dtns" + "_" + body)})
+        self.assertNotIn("S-110", {f["rule"] for f in scan_text("DAYTONA_API_KEY=dtn_your_key_here")})
+        self.assertNotIn("S-110", {f["rule"] for f in scan_text("keys start with dtn_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
