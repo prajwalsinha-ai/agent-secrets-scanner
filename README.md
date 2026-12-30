@@ -118,6 +118,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-108 | high | Browserbase API key (bb_live_ prefix plus 20 or more URL-safe characters; sent in the X-BB-API-Key header to start cloud browser sessions for agents billed to the project) |
 | S-109 | high | Composio API key (ak_ project key or oak_ organisation key plus exactly 20 URL-safe characters, or uak_ user key plus exactly 43; a project key has full access to one project and its connected accounts, so an agent holding one can act in connected apps) |
 | S-110 | high | Daytona API key (dtn_ prefix plus 20 or more URL-safe characters; scoped to one organisation with per-resource permissions such as write:sandboxes and delete:sandboxes, so a leaked key can create sandboxes and run commands in them billed to the organisation, while the dtns_ in-sandbox secret placeholder is not flagged) |
+| S-111 | high | Modal token secret (as- prefix plus 20 or more alphanumeric characters; paired with an ak- token id in MODAL_TOKEN_ID/MODAL_TOKEN_SECRET or .modal.toml, a leaked secret can run serverless functions and sandboxes billed to the workspace, while the ak- token id on its own is not flagged) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -156,7 +157,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-110`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-112`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
