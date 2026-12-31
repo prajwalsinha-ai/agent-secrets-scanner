@@ -1837,6 +1837,24 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-116", {f["rule"] for f in scan_text(key[:-1])})
         self.assertNotIn("S-116", {f["rule"] for f in scan_text("LD_SDK_KEY=sdk-xxxx")})
 
+    def test_planetscale_oauth_token_and_database_password(self):
+        # Values built dynamically so no fake credential sits in the repo.
+        # PlanetScale OAuth tokens act with the user's rights against
+        # the API, and database passwords give direct access to one
+        # branch. Both are the prefix plus 32 to 64 letters, digits,
+        # underscores, equals signs, dots or dashes. S-047 covers the
+        # pscale_tkn_ service token only, so these slipped past.
+        body = "aB3dE6gH" * 5
+        for kind in ("oauth", "pw"):
+            value = "pscale_" + kind + "_" + body
+            self.assertIn("S-117", {f["rule"] for f in scan_text(value)})
+        # A short body, an overlong body, the service-token form and a
+        # bare prefix mention must not trigger this rule.
+        self.assertNotIn("S-117", {f["rule"] for f in scan_text("pscale_pw_" + body[:31])})
+        self.assertNotIn("S-117", {f["rule"] for f in scan_text("pscale_oauth_" + body + "x" * 25)})
+        self.assertNotIn("S-117", {f["rule"] for f in scan_text("pscale_tkn_" + body)})
+        self.assertNotIn("S-117", {f["rule"] for f in scan_text("passwords start with pscale_pw_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
