@@ -125,6 +125,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-114 | high | Mapbox secret token (sk. prefix with an eyJ payload and signature segment; can carry write scopes for uploads, datasets and styles and belongs on servers only, while public pk. tokens are not flagged) |
 | S-115 | high | Contentful management token (CFPAT- prefix plus 20 or more URL-safe characters; personal access token for the Content Management API that acts with the owner's roles in every space they can open, while delivery and preview tokens carry no such prefix) |
 | S-116 | high | LaunchDarkly server SDK key (sdk- prefix plus a UUID-shaped body; must be kept secret because it reads the full flag ruleset for one environment including targeting rules, while mob- mobile keys and client-side IDs are public by design and are not flagged) |
+| S-117 | high | PlanetScale OAuth token or database password (pscale_oauth_ acts with the user's rights against the API, pscale_pw_ gives direct access to one database branch, each plus 32 to 64 characters; the pscale_tkn_ service token is covered by S-047) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -163,7 +164,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-117`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-118`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
