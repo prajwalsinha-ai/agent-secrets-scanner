@@ -121,6 +121,7 @@ RULES = [
     ("S-112", "high", r"(?i)\b(?:AccountKey|SharedAccessKey)\s*[:=]\s*['\"]?[A-Za-z0-9+/]{86}==(?![A-Za-z0-9+/=])"),
     ("S-113", "high", r"\bsq0csp-[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])"),
     ("S-114", "high", r"\bsk\.eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])"),
+    ("S-115", "high", r"\bCFPAT-[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
