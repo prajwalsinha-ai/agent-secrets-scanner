@@ -1819,6 +1819,24 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-115", {f["rule"] for f in scan_text(body)})
         self.assertNotIn("S-115", {f["rule"] for f in scan_text("CONTENTFUL_MANAGEMENT_TOKEN=CFPAT-your-token-here")})
 
+    def test_launchdarkly_sdk_key(self):
+        # Key built dynamically so no fake key sits in the repo.
+        # LaunchDarkly server-side SDK keys start with sdk- followed
+        # by a UUID-shaped body and must be kept secret: they read the
+        # full flag ruleset for one environment, including targeting
+        # rules. Mobile keys (mob-) and client-side IDs are public by
+        # design and are deliberately not matched.
+        body = "-".join(["a1b2c3d4", "e5f6", "7890", "abcd", "ef1234567890"])
+        key = "sdk" + "-" + body
+        self.assertIn("S-116", {f["rule"] for f in scan_text(key)})
+        self.assertIn("S-116", {f["rule"] for f in scan_text("LD_SDK_KEY=" + key)})
+        # The public mobile form, a bare UUID, a truncated body and a
+        # placeholder must not trigger it.
+        self.assertNotIn("S-116", {f["rule"] for f in scan_text("mob" + "-" + body)})
+        self.assertNotIn("S-116", {f["rule"] for f in scan_text(body)})
+        self.assertNotIn("S-116", {f["rule"] for f in scan_text(key[:-1])})
+        self.assertNotIn("S-116", {f["rule"] for f in scan_text("LD_SDK_KEY=sdk-xxxx")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
