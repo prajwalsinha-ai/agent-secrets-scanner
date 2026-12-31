@@ -1782,6 +1782,25 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-113", {f["rule"] for f in scan_text("SQUARE_APPLICATION_SECRET=your-secret-here")})
         self.assertNotIn("S-113", {f["rule"] for f in scan_text("secrets start with sq0csp-")})
 
+    def test_mapbox_secret_token(self):
+        # Token built dynamically so no fake token sits in the repo.
+        # Mapbox secret tokens start sk. followed by a base64url
+        # payload (eyJ...) and a signature segment. They can carry
+        # write scopes (uploads, datasets, styles) and belong on
+        # servers only, unlike public pk. tokens. S-097 needs two
+        # eyJ segments, so it misses this single-payload form.
+        payload = "eyJ" + "aB3dE6gH" * 6
+        sig = "xY9z" * 6
+        token = "sk" + "." + payload + "." + sig
+        self.assertIn("S-114", {f["rule"] for f in scan_text(token)})
+        self.assertIn("S-114", {f["rule"] for f in scan_text("MAPBOX_SECRET_TOKEN=" + token)})
+        # The public pk. form, a short payload, a missing signature
+        # segment and a placeholder must not trigger it.
+        self.assertNotIn("S-114", {f["rule"] for f in scan_text("pk" + "." + payload + "." + sig)})
+        self.assertNotIn("S-114", {f["rule"] for f in scan_text("sk" + ".eyJshort." + sig)})
+        self.assertNotIn("S-114", {f["rule"] for f in scan_text("sk" + "." + payload)})
+        self.assertNotIn("S-114", {f["rule"] for f in scan_text("MAPBOX_SECRET_TOKEN=sk.your-token-here")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
