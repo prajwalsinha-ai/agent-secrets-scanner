@@ -1877,6 +1877,30 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-118", {f["rule"] for f in scan_text("tokens start with gb_api_")})
         self.assertNotIn("S-118", {f["rule"] for f in scan_text("GITBOOK_TOKEN=gb_api_xxxx")})
 
+    def test_paddle_api_key(self):
+        # Values built dynamically so no fake key sits in the repo.
+        # Paddle documents its API keys as 69 characters:
+        # pdl_live_apikey_ or pdl_sdbx_apikey_, then 26 lowercase
+        # alphanumeric characters, 22 alphanumeric characters and a
+        # 3-character version and checksum segment. The key carries
+        # granular entity read and write permissions for the billing
+        # account. Client-side tokens are a separate credential and
+        # do not carry the apikey segment. No earlier rule covered it.
+        body = "_".join(["a1" * 13, "bB2" * 7 + "c", "AQO"])
+        for env in ("live", "sdbx"):
+            value = "pdl_" + env + "_apikey_" + body
+            self.assertEqual(len(value), 69)
+            self.assertIn("S-119", {f["rule"] for f in scan_text(value)})
+        live = "pdl_live_apikey_" + body
+        # A truncated key, an overlong key, a missing apikey segment,
+        # an uppercase identifier segment and a bare prefix mention
+        # must not trigger this rule.
+        self.assertNotIn("S-119", {f["rule"] for f in scan_text(live[:-1])})
+        self.assertNotIn("S-119", {f["rule"] for f in scan_text(live + "x")})
+        self.assertNotIn("S-119", {f["rule"] for f in scan_text("pdl_live_" + body)})
+        self.assertNotIn("S-119", {f["rule"] for f in scan_text(live.replace("a1" * 13, "A1" * 13))})
+        self.assertNotIn("S-119", {f["rule"] for f in scan_text("keys start with pdl_live_apikey_")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
