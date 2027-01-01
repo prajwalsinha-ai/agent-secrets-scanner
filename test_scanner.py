@@ -1901,6 +1901,26 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-119", {f["rule"] for f in scan_text(live.replace("a1" * 13, "A1" * 13))})
         self.assertNotIn("S-119", {f["rule"] for f in scan_text("keys start with pdl_live_apikey_")})
 
+    def test_inngest_signing_key(self):
+        # Values built dynamically so no fake key sits in the repo.
+        # Inngest documents signing keys as secret pre-shared keys
+        # unique to each environment, beginning with signkey- (for
+        # example signkey-prod- or signkey-branch-) followed by a
+        # hex body; SDKs hex-decode that body to verify request
+        # signatures, and the same key works as a bearer <redacted>
+        # for the Inngest REST API. No earlier rule covered it.
+        body = "a1b2c3d4" * 8
+        for env in ("prod-", "branch-", "staging-", ""):
+            value = "signkey-" + env + body
+            self.assertIn("S-120", {f["rule"] for f in scan_text(value)})
+        prod = "signkey-prod-" + body
+        # A short body, a non-hex body, an uppercase body and a
+        # bare prefix mention must not trigger this rule.
+        self.assertNotIn("S-120", {f["rule"] for f in scan_text("signkey-prod-" + body[:31])})
+        self.assertNotIn("S-120", {f["rule"] for f in scan_text(prod + "g")})
+        self.assertNotIn("S-120", {f["rule"] for f in scan_text("signkey-prod-" + body.upper())})
+        self.assertNotIn("S-120", {f["rule"] for f in scan_text("keys start with signkey-prod-")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
