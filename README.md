@@ -128,6 +128,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-117 | high | PlanetScale OAuth token or database password (pscale_oauth_ acts with the user's rights against the API, pscale_pw_ gives direct access to one database branch, each plus 32 to 64 characters; the pscale_tkn_ service token is covered by S-047) |
 | S-118 | high | GitBook token (gb_api_ personal API token plus 40 alphanumeric characters acting with the owner's access across their organisations, and gb_oauth_atok_ / gb_oauth_rtok_ OAuth and gb_scim_ SCIM tokens plus 43 base64url characters; no earlier rule covered GitBook) |
 | S-119 | high | Paddle API key (69-character pdl_live_apikey_ or pdl_sdbx_apikey_ key with 26, 22 and 3 character segments; carries granular entity read and write permissions for the billing account, while client-side tokens are a separate credential without the apikey segment and are not flagged) |
+| S-120 | high | Inngest signing key (signkey- prefix, an environment segment such as prod or branch, then a long lowercase hex body; the secret pre-shared key that authenticates requests between Inngest and the app and also works as a bearer <redacted> for the Inngest REST API, while a bare signkey- mention is not flagged) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -166,7 +167,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-120`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-121`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
