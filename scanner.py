@@ -124,6 +124,7 @@ RULES = [
     ("S-115", "high", r"\bCFPAT-[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])"),
     ("S-116", "high", r"\bsdk-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(?![A-Za-z0-9-])"),
     ("S-117", "high", r"\bpscale_(?:oauth|pw)_[A-Za-z0-9_.=-]{32,64}(?![A-Za-z0-9_.=-])"),
+    ("S-118", "high", r"\bgb_(?:api_[A-Za-z0-9]{40}|(?:oauth_(?:a|r)tok|scim)_[A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
