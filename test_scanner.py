@@ -1855,6 +1855,28 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-117", {f["rule"] for f in scan_text("pscale_tkn_" + body)})
         self.assertNotIn("S-117", {f["rule"] for f in scan_text("passwords start with pscale_pw_")})
 
+    def test_gitbook_token(self):
+        # Values built dynamically so no fake token sits in the repo.
+        # GitBook personal API tokens are gb_api_ plus 40 alphanumeric
+        # characters and act with the owner's access across their
+        # organisations. OAuth access and refresh tokens and SCIM
+        # tokens use gb_oauth_atok_, gb_oauth_rtok_ and gb_scim_ plus
+        # 43 base64url characters. No earlier rule covered any of them.
+        body40 = "aB3dE6gH" * 5
+        body43 = body40 + "xY9"
+        personal = "gb_" + "api_" + body40
+        self.assertIn("S-118", {f["rule"] for f in scan_text(personal)})
+        for kind in ("oauth_atok", "oauth_rtok", "scim"):
+            value = "gb_" + kind + "_" + body43
+            self.assertIn("S-118", {f["rule"] for f in scan_text(value)})
+        # A short body, an overlong body, a bare prefix mention and a
+        # placeholder must not trigger this rule.
+        self.assertNotIn("S-118", {f["rule"] for f in scan_text("gb_" + "api_" + body40[:39])})
+        self.assertNotIn("S-118", {f["rule"] for f in scan_text(personal + "x")})
+        self.assertNotIn("S-118", {f["rule"] for f in scan_text("gb_" + "scim_" + body43[:42])})
+        self.assertNotIn("S-118", {f["rule"] for f in scan_text("tokens start with gb_api_")})
+        self.assertNotIn("S-118", {f["rule"] for f in scan_text("GITBOOK_TOKEN=gb_api_xxxx")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
