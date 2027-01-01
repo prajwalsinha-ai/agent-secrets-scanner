@@ -1921,6 +1921,33 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-120", {f["rule"] for f in scan_text("signkey-prod-" + body.upper())})
         self.assertNotIn("S-120", {f["rule"] for f in scan_text("keys start with signkey-prod-")})
 
+
+    def test_sentry_organization_auth_token(self):
+        # Values built dynamically so no fake token sits in the repo.
+        # Sentry documents organization auth tokens as sntrys_ plus
+        # a base64 payload (which carries the organisation slug, so
+        # total length varies, roughly 180 to 250 characters), an
+        # underscore, then a 43-character secret suffix. The token
+        # is bound to one organisation with a fixed CI permission
+        # set for source map uploads, releases and code mappings,
+        # and is shown only once. S-037 covers personal sntryu_
+        # tokens only. A Sentry DSN is not a secret and must not
+        # be flagged by this rule.
+        payload = "eyJ" + "aB1+" * 30
+        suffix = "cD2/" * 10 + "eF3"
+        value = "sntrys_" + payload + "_" + suffix
+        self.assertEqual(len(suffix), 43)
+        self.assertIn("S-121", {f["rule"] for f in scan_text(value)})
+        # A short payload, a missing suffix separator, a short or
+        # overlong suffix, a bare prefix mention and a public DSN
+        # must not trigger this rule.
+        self.assertNotIn("S-121", {f["rule"] for f in scan_text("sntrys_" + payload[:59] + "_" + suffix)})
+        self.assertNotIn("S-121", {f["rule"] for f in scan_text("sntrys_" + payload + suffix)})
+        self.assertNotIn("S-121", {f["rule"] for f in scan_text(value[:-1])})
+        self.assertNotIn("S-121", {f["rule"] for f in scan_text(value + "x")})
+        self.assertNotIn("S-121", {f["rule"] for f in scan_text("tokens start with sntrys_")})
+        self.assertNotIn("S-121", {f["rule"] for f in scan_text("https://abc123@o0.ingest.sentry.io/123")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
