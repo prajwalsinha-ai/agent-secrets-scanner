@@ -1966,6 +1966,21 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-122", {f["rule"] for f in scan_text("tokens start with polar_oat_")})
         self.assertNotIn("S-122", {f["rule"] for f in scan_text("polar_cst_" + body)})
 
+    def test_render_api_key(self):
+        # Value built dynamically so no fake key sits in the repo.
+        # Render API keys start with rnd_ and are shown only once;
+        # they never expire and grant full access to their workspace
+        # with no scope restrictions. The body length is not
+        # documented, so the rule requires 20 or more letters or
+        # digits. The separate rnd_cli_ login token, which expires
+        # periodically, is not flagged by this rule.
+        body = "aB1" * 10
+        self.assertIn("S-123", {f["rule"] for f in scan_text("rnd_" + body)})
+        self.assertNotIn("S-123", {f["rule"] for f in scan_text("rnd_" + body[:19])})
+        self.assertNotIn("S-123", {f["rule"] for f in scan_text("rnd_xxx")})
+        self.assertNotIn("S-123", {f["rule"] for f in scan_text("keys start with rnd_")})
+        self.assertNotIn("S-123", {f["rule"] for f in scan_text("rnd_cli_" + body)})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
