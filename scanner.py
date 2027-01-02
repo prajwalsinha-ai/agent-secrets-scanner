@@ -130,6 +130,7 @@ RULES = [
     ("S-121", "high", r"\bsntrys_[A-Za-z0-9+/=]{60,450}_[A-Za-z0-9+/]{43}(?![A-Za-z0-9+/=])"),
     ("S-122", "high", r"\bpolar_(?:oat|at_[uo])_[A-Za-z0-9_-]{20,100}(?![A-Za-z0-9_-])"),
     ("S-123", "high", r"\brnd_[A-Za-z0-9]{20,}(?![A-Za-z0-9])"),
+    ("S-124", "high", r"\b(?:prod|dev|preview|project):[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?\|eyJ[A-Za-z0-9+/=_-]{20,}(?![A-Za-z0-9+/=_-])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
