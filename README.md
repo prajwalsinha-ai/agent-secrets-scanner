@@ -133,6 +133,8 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-122 | high | Polar access token (polar_oat_ organization token scoped to one organisation for products, checkouts, orders, subscriptions, customers and webhooks, and polar_at_u_ / polar_at_o_ OAuth access tokens, each plus 20 to 100 URL-safe characters; customer session polar_cst_ tokens are not flagged) |
 | S-123 | high | Render API key (rnd_ prefix plus 20 or more letters/digits; shown only once, never expires and grants full access to its workspace with no scope restrictions, so a leaked key can deploy, change or delete services and read their environment; the separate rnd_cli_ login token is not flagged) |
 
+| S-124 | high | Convex deploy key (prod:/dev: naming one deployment, or preview:/project: naming a team and project, then a pipe and a long eyJ base64 payload; a prod key can deploy code to the live backend and a project token controls the whole project, while the bare prod:<deployment> CONVEX_DEPLOYMENT marker carries no secret and is not flagged) |
+
 Each finding has a rule id, a severity, a file and a line number.
 
 ## Use
@@ -170,7 +172,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-124`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-125`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
