@@ -1981,6 +1981,24 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-123", {f["rule"] for f in scan_text("keys start with rnd_")})
         self.assertNotIn("S-123", {f["rule"] for f in scan_text("rnd_cli_" + body)})
 
+    def test_convex_deploy_key(self):
+        # Convex deploy keys name the target then a pipe then a long
+        # base64 payload starting eyJ: prod:/dev: name one deployment,
+        # preview:/project: name a team and project. A prod key can
+        # deploy code to the live backend, a project token controls
+        # the whole project. The bare prod:<deployment> marker used
+        # by CONVEX_DEPLOYMENT carries no secret and is not flagged,
+        # and neither is a placeholder after the pipe.
+        body = "aB1" * 12
+        for prefix in ("prod:qualified-jaguar-123", "dev:joyful-jaguar-123",
+                       "preview:team-slug:project-slug",
+                       "project:team-slug:project-slug"):
+            self.assertIn("S-124", {f["rule"] for f in scan_text(prefix + "|eyJ" + body)})
+        self.assertNotIn("S-124", {f["rule"] for f in scan_text("CONVEX_DEPLOYMENT=prod:qualified-jaguar-123")})
+        self.assertNotIn("S-124", {f["rule"] for f in scan_text("prod:your-deployment|your-key")})
+        self.assertNotIn("S-124", {f["rule"] for f in scan_text("prod:qualified-jaguar-123|eyJ" + body[:10])})
+        self.assertNotIn("S-124", {f["rule"] for f in scan_text("deploy keys start with prod:")})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
