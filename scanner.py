@@ -129,6 +129,7 @@ RULES = [
     ("S-120", "high", r"\bsignkey-(?:[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*-)?[a-f0-9]{32,}(?![A-Za-z0-9])"),
     ("S-121", "high", r"\bsntrys_[A-Za-z0-9+/=]{60,450}_[A-Za-z0-9+/]{43}(?![A-Za-z0-9+/=])"),
     ("S-122", "high", r"\bpolar_(?:oat|at_[uo])_[A-Za-z0-9_-]{20,100}(?![A-Za-z0-9_-])"),
+    ("S-123", "high", r"\brnd_[A-Za-z0-9]{20,}(?![A-Za-z0-9])"),
     ("S-006", "medium", r'"(allow|permissions)"\s*:\s*\[[^\]]*"\*"'),
     ("S-007", "medium", r"(?i)(api[_-]?key|passwd|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
     ("S-008", "low", r"xox[baprs]-[A-Za-z0-9-]{10,}"),
