@@ -1948,6 +1948,24 @@ class TestSecretsScanner(unittest.TestCase):
         self.assertNotIn("S-121", {f["rule"] for f in scan_text("tokens start with sntrys_")})
         self.assertNotIn("S-121", {f["rule"] for f in scan_text("https://abc123@o0.ingest.sentry.io/123")})
 
+    def test_polar_access_token(self):
+        # Values built dynamically so no fake token sits in the repo.
+        # Polar documents organization access tokens as polar_oat_
+        # plus a long URL-safe body, scoped to one organization for
+        # products, checkouts, orders, subscriptions, customers and
+        # webhooks, and OAuth access tokens as polar_at_u_ (user)
+        # and polar_at_o_ (organization). Customer session tokens
+        # (polar_cst_) are issued to a customer for the portal API
+        # and are not flagged by this rule.
+        body = "aB1_-" * 8
+        for prefix in ("polar_oat_", "polar_at_u_", "polar_at_o_"):
+            self.assertIn("S-122", {f["rule"] for f in scan_text(prefix + body)})
+        self.assertNotIn("S-122", {f["rule"] for f in scan_text("polar_oat_" + body[:19])})
+        self.assertNotIn("S-122", {f["rule"] for f in scan_text("polar_oat_" + "a" * 101)})
+        self.assertNotIn("S-122", {f["rule"] for f in scan_text("polar_oat_xxx")})
+        self.assertNotIn("S-122", {f["rule"] for f in scan_text("tokens start with polar_oat_")})
+        self.assertNotIn("S-122", {f["rule"] for f in scan_text("polar_cst_" + body)})
+
     def test_leaky_example_is_flagged(self):
         rules = {f["rule"] for f in scan_path("examples/leaky.env")}
         self.assertIn("S-001", rules)
