@@ -131,6 +131,7 @@ Agent setups scatter secrets everywhere: skill files, MCP configs, `.env` files,
 | S-120 | high | Inngest signing key (signkey- prefix, an environment segment such as prod or branch, then a long lowercase hex body; the secret pre-shared key that authenticates requests between Inngest and the app and also works as a bearer <redacted> for the Inngest REST API, while a bare signkey- mention is not flagged) |
 | S-121 | high | Sentry organization auth token (sntrys_ prefix, a base64 payload carrying the organisation slug, an underscore, then a 43-character secret suffix; bound to one organisation with a fixed CI permission set for source map uploads, releases and code mappings and shown only once, while a public Sentry DSN is not a secret and is not flagged) |
 | S-122 | high | Polar access token (polar_oat_ organization token scoped to one organisation for products, checkouts, orders, subscriptions, customers and webhooks, and polar_at_u_ / polar_at_o_ OAuth access tokens, each plus 20 to 100 URL-safe characters; customer session polar_cst_ tokens are not flagged) |
+| S-123 | high | Render API key (rnd_ prefix plus 20 or more letters/digits; shown only once, never expires and grants full access to its workspace with no scope restrictions, so a leaked key can deploy, change or delete services and read their environment; the separate rnd_cli_ login token is not flagged) |
 
 Each finding has a rule id, a severity, a file and a line number.
 
@@ -169,7 +170,7 @@ Contributions are welcome. Please keep changes small and testable.
 ### How to add a rule
 
 1. Add one tuple to the `RULES` list in `scanner.py`: `(rule_id, severity, regex)`.
-   Rule ids run in order, e.g. the next new rule is `S-123`. Severity is one of
+   Rule ids run in order, e.g. the next new rule is `S-124`. Severity is one of
    `high`, `medium` or `low`.
 2. Add a matching example to `examples/`: one file the rule flags and, where
    useful, one clean file it must not flag.
